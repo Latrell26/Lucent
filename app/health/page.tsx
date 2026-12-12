@@ -11,18 +11,6 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-/**
- * Health endpoint is a dev-only operational tool. In production it 404s so
- * it can't be probed or indexed, keeping deployment details off the public
- * surface. The footer link to /health is already gated to non-production.
- */
-export default async function HealthPage() {
-  if (process.env.NODE_ENV === "production") {
-    notFound();
-  }
-
-  let data: HealthData | null = null;
-
 type HealthData = {
   status: string;
   timestamp: string;
@@ -95,6 +83,10 @@ function StatusItem({
 }
 
 export default async function HealthPage() {
+  if (process.env.NODE_ENV === "production") {
+    notFound();
+  }
+
   let data: HealthData | null = null;
   let fetchError: string | null = null;
 
