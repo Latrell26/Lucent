@@ -3,102 +3,13 @@
 import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  CheckCircle2,
-  AlertTriangle,
-  XCircle,
-  ArrowRight,
-  Sparkles,
-} from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
 import { ScoreGauge } from "@/components/score-gauge";
 import { SpeedChart } from "@/components/speed-chart";
-import {
-  scoreTone,
-  type AuditCheck,
-  type AuditResult,
-  type CheckStatus,
-} from "@/lib/audit-types";
+import { TechnicalChecksSection } from "@/components/technical-checks-section";
+import { scoreTone, type AuditResult } from "@/lib/audit-types";
 import { getAuditSnapshot, subscribeAuditStorage } from "@/lib/audit-storage";
 import { cn } from "@/lib/utils";
-
-const statusMeta: Record<
-  CheckStatus,
-  { label: string; icon: typeof CheckCircle2; text: string; bg: string }
-> = {
-  pass: {
-    label: "Pass",
-    icon: CheckCircle2,
-    text: "text-success",
-    bg: "bg-success-bg",
-  },
-  partial: {
-    label: "Partial",
-    icon: AlertTriangle,
-    text: "text-warning",
-    bg: "bg-warning-bg",
-  },
-  fail: {
-    label: "Fail",
-    icon: XCircle,
-    text: "text-danger",
-    bg: "bg-danger-bg",
-  },
-};
-
-function StatusPill({ status }: { status: CheckStatus }) {
-  const meta = statusMeta[status];
-  const Icon = meta.icon;
-  return (
-    <span
-      className={cn(
-        "inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold",
-        meta.bg,
-        meta.text,
-      )}
-    >
-      <Icon aria-hidden="true" className="size-3.5" />
-      {meta.label}
-    </span>
-  );
-}
-
-function CheckRow({ check }: { check: AuditCheck }) {
-  return (
-    <div className="py-4">
-      <div className="flex items-start justify-between gap-3">
-        <h3 className="text-sm font-semibold text-foreground">{check.label}</h3>
-        <StatusPill status={check.status} />
-      </div>
-      <p className="mt-1 text-sm text-muted-foreground">{check.verdict}</p>
-      {check.details.length > 0 ? (
-        <details className="group mt-2.5">
-          <summary className="inline-flex min-h-[36px] cursor-pointer list-none items-center gap-1 rounded px-1 -ml-1 text-xs font-medium text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
-            <span
-              aria-hidden="true"
-              className="transition-transform group-open:rotate-90"
-            >
-              ›
-            </span>
-            Show details
-          </summary>
-          <ul className="mt-2 space-y-1.5 border-l-2 border-border pl-3">
-            {check.details.map((detail) => (
-              <li key={detail} className="text-sm text-muted-foreground">
-                {detail}
-              </li>
-            ))}
-          </ul>
-        </details>
-      ) : null}
-    </div>
-  );
-}
-
-const TONE_TEXT_CLASS = {
-  success: "text-success",
-  warning: "text-warning",
-  danger: "text-danger",
-} as const;
 
 const OVERALL_VERDICT = {
   success: "Solid fundamentals — your site is in good shape.",
@@ -106,7 +17,9 @@ const OVERALL_VERDICT = {
   danger: "Several issues are holding your site back in search results.",
 } as const;
 
-function pageStatusNote(page: NonNullable<AuditResult["pages"]>[number]): string {
+function pageStatusNote(
+  page: NonNullable<AuditResult["pages"]>[number],
+): string {
   if (page.status !== "success") return page.error ?? "Audit failed";
   if (page.pageSpeedScore < 0) return page.psiError ?? "Speed not measured";
   const checkValues = Object.values(page.checks ?? {});
@@ -115,68 +28,123 @@ function pageStatusNote(page: NonNullable<AuditResult["pages"]>[number]): string
   return `${passedCount}/${checkValues.length} checks pass`;
 }
 
+function getPriorityFixes(
+  audit: AuditResult,
+): { id: string; title: string; detail: string }[] {
+  if (audit.recommendations.length > 0) {
+    return audit.recommendations.slice(0, 3).map((rec) => ({
+      id: rec.id,
+      title: rec.title,
+      detail: rec.action,
+    }));
+  }
+  return audit.checks
+    .filter((c) => c.status !== "pass")
+    .slice(0, 3)
+    .map((check) => ({
+      id: check.id,
+      title: check.label,
+      detail: check.verdict,
+    }));
+}
+
 function OverviewSummary({ audit }: { audit: AuditResult }) {
   const passed = audit.checks.filter((c) => c.status === "pass").length;
   const failed = audit.checks.filter((c) => c.status === "fail").length;
   const partial = audit.checks.filter((c) => c.status === "partial").length;
   const tone = scoreTone(audit.overallScore);
-  const speedTextClass =
-    audit.pageSpeedScore >= 0
-      ? TONE_TEXT_CLASS[scoreTone(audit.pageSpeedScore)]
-      : "text-muted-foreground";
+  const attentionCount = failed + partial;
+  const priorityFixes = getPriorityFixes(audit);
 
   return (
-    <div className="mt-6 grid w-full items-center gap-8 border-y border-border py-8 lg:grid-cols-12">
-      <div className="flex flex-col items-center gap-3 lg:col-span-4 lg:border-r lg:border-border lg:pr-8">
+    <div className="mt-6 grid w-full items-start gap-8 border-y border-border/70 py-8 lg:grid-cols-12">
+      <div className="flex flex-col items-center gap-3 lg:col-span-4 lg:border-r lg:border-border/70 lg:pr-8">
         <ScoreGauge value={audit.overallScore} label="Overall SEO" />
         <p className="max-w-[16rem] text-center text-sm text-muted-foreground">
           {OVERALL_VERDICT[tone]}
         </p>
       </div>
 
-      <div className="flex flex-col justify-between gap-6 lg:col-span-8">
+      <div className="flex flex-col gap-6 lg:col-span-8">
         <dl className="grid grid-cols-1 gap-6 sm:grid-cols-3">
-          <div className="border-l-2 border-success/50 pl-4">
+          <div>
             <dt className="text-xs font-medium text-muted-foreground">
               Checks passed
             </dt>
-            <dd className="mt-1 text-3xl font-bold tabular-nums text-success">
+            <dd className="mt-1 text-2xl font-semibold tabular-nums text-foreground">
               {passed}{" "}
-              <span className="text-sm font-medium text-muted-foreground">
+              <span className="text-sm font-normal text-muted-foreground">
                 / {audit.checks.length}
               </span>
             </dd>
           </div>
-          <div className="border-l-2 border-border pl-4">
+          <div>
             <dt className="text-xs font-medium text-muted-foreground">
               Speed score
             </dt>
-            <dd className={cn("mt-1 text-3xl font-bold tabular-nums", speedTextClass)}>
+            <dd className="mt-1 text-2xl font-semibold tabular-nums text-foreground">
               {audit.pageSpeedScore >= 0 ? (
                 <>
                   {audit.pageSpeedScore}{" "}
-                  <span className="text-sm font-medium text-muted-foreground">
+                  <span className="text-sm font-normal text-muted-foreground">
                     / 100
                   </span>
                 </>
               ) : (
-                <span className="text-lg font-semibold">N/A</span>
+                <span className="text-base font-medium text-muted-foreground">
+                  N/A
+                </span>
               )}
             </dd>
           </div>
-          <div className="border-l-2 border-danger/50 pl-4">
+          <div>
             <dt className="text-xs font-medium text-muted-foreground">
               Needs attention
             </dt>
-            <dd className="mt-1 text-3xl font-bold tabular-nums text-danger">
-              {failed + partial}
+            <dd
+              className={cn(
+                "mt-1 text-2xl font-semibold tabular-nums",
+                attentionCount > 0 ? "text-danger" : "text-foreground",
+              )}
+            >
+              {attentionCount}
             </dd>
           </div>
         </dl>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+        <div className="border-t border-border/70 pt-4">
+          <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+            Top priority fixes
+          </p>
+          {priorityFixes.length > 0 ? (
+            <ol className="mt-2.5 space-y-2">
+              {priorityFixes.map((fix, index) => (
+                <li key={fix.id} className="flex items-baseline gap-2.5 text-sm">
+                  <span className="shrink-0 text-xs font-semibold tabular-nums text-primary">
+                    {index + 1}.
+                  </span>
+                  <div className="min-w-0">
+                    <span className="font-medium text-foreground">
+                      {fix.title}
+                    </span>
+                    <span className="text-muted-foreground">
+                      {" — "}
+                      {fix.detail}
+                    </span>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className="mt-2 text-sm text-muted-foreground">
+              No urgent fixes — all checks passed.
+            </p>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/70 pt-4">
           <p className="text-sm text-muted-foreground">
-            Want a plain-language breakdown and prioritized fix list?
+            Want a plain-language breakdown and follow-up Q&amp;A?
           </p>
           <Link
             href="/results/ai-summary"
@@ -311,7 +279,7 @@ export default function ResultsPage() {
       <section aria-labelledby="score-heading">
         <h1
           id="score-heading"
-          className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
+          className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl"
         >
           Your SEO report
         </h1>
@@ -363,24 +331,7 @@ export default function ResultsPage() {
         <OverviewSummary audit={audit} />
       </section>
 
-      <section aria-labelledby="checks-heading">
-        <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-          <h2
-            id="checks-heading"
-            className="text-lg font-semibold tracking-tight text-foreground"
-          >
-            Technical checks
-          </h2>
-          <p className="text-xs text-muted-foreground">
-            Expand any check to see what we found
-          </p>
-        </div>
-        <div className="mt-4 grid w-full gap-x-10 divide-y divide-border border-y border-border sm:grid-cols-2">
-          {audit.checks.map((check) => (
-            <CheckRow key={check.id} check={check} />
-          ))}
-        </div>
-      </section>
+      <TechnicalChecksSection checks={audit.checks} />
 
       <section aria-labelledby="speed-heading">
         <div className="flex flex-col gap-1">
@@ -410,7 +361,7 @@ export default function ResultsPage() {
             </p>
           ) : null}
         </div>
-        <div className="mt-5 grid w-full gap-8 border-y border-border py-6 lg:grid-cols-[auto_1fr] lg:items-center">
+        <div className="mt-5 grid w-full gap-8 border-y border-border/70 py-6 lg:grid-cols-[auto_1fr] lg:items-center">
           <div className="flex items-center justify-center lg:pr-4">
             <ScoreGauge
               value={audit.pageSpeedScore}
@@ -436,10 +387,10 @@ export default function ResultsPage() {
               {speedMeasuredPages} of {auditedPages.length}.
             </p>
           </div>
-          <div className="mt-4 overflow-x-auto border-y border-border">
+          <div className="mt-4 overflow-x-auto border-y border-border/70">
             <table className="w-full min-w-[38rem] border-collapse text-sm">
               <thead>
-                <tr className="border-b border-border text-left text-xs text-muted-foreground">
+                <tr className="border-b border-border/70 text-left text-xs text-muted-foreground">
                   <th scope="col" className="py-2.5 pr-4 font-medium">
                     Page
                   </th>

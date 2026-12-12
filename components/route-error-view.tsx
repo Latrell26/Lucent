@@ -8,7 +8,6 @@ import { cn } from "@/lib/utils";
 interface RouteErrorViewProps {
   error: Error & { digest?: string };
   logLabel: string;
-  badge: string;
   title: string;
   description: string;
   retryLabel: string;
@@ -22,7 +21,6 @@ interface RouteErrorViewProps {
 export function RouteErrorView({
   error,
   logLabel,
-  badge,
   title,
   description,
   retryLabel,
@@ -52,10 +50,7 @@ export function RouteErrorView({
         <TriangleAlert aria-hidden="true" className="size-5" />
       </span>
       <div>
-        <p className="inline-block rounded-full bg-muted px-3 py-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-          {badge}
-        </p>
-        <h1 className="mt-2 text-2xl font-bold tracking-tight text-foreground">
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
           {title}
         </h1>
         <p
@@ -76,14 +71,14 @@ export function RouteErrorView({
         <button
           type="button"
           onClick={onRetry}
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary/30"
         >
           <RotateCcw aria-hidden="true" className="size-4" />
           {retryLabel}
         </button>
         <Link
           href={secondaryHref}
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-border bg-background px-4 py-2 text-sm font-medium text-card-foreground transition-colors hover:bg-muted"
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-border bg-background px-4 py-2 text-sm font-medium text-card-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-primary/30"
         >
           {secondaryIcon}
           {secondaryLabel}

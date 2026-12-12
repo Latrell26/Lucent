@@ -279,9 +279,26 @@ function ComparePagesToolView({
   );
 }
 
-export function Chat({ audit: auditProp }: { audit?: AuditResult | null }) {
+export interface ChatPrefillRequest {
+  id: number;
+  text: string;
+}
+
+export function Chat({
+  audit: auditProp,
+  prefillRequest,
+}: {
+  audit?: AuditResult | null;
+  prefillRequest?: ChatPrefillRequest | null;
+}) {
   const [input, setInput] = useState("");
+  const [lastPrefillId, setLastPrefillId] = useState<number | null>(null);
   const [showJump, setShowJump] = useState(false);
+
+  if (prefillRequest && prefillRequest.id !== lastPrefillId) {
+    setLastPrefillId(prefillRequest.id);
+    setInput(prefillRequest.text);
+  }
   // Prefer the audit passed by the parent page (already loaded, no
   // storage race); fall back to sessionStorage for standalone use.
   const audit = auditProp ?? loadAuditResult();
@@ -301,6 +318,29 @@ export function Chat({ audit: auditProp }: { audit?: AuditResult | null }) {
 
   const isGenerating = status === "submitted" || status === "streaming";
   const ready = status === "ready";
+
+  useEffect(() => {
+    if (!prefillRequest?.text) return;
+    const el = inputRef.current;
+    if (el) {
+      el.focus();
+      el.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
+    }
+  }, [prefillRequest]);
+
+  function handleResetChat() {
+    if (isGenerating) return;
+    clearError();
+    setMessages([]);
+    setInput("");
+    try {
+      sessionStorage.removeItem(STORAGE_KEY);
+      sessionStorage.removeItem(DOMAIN_KEY);
+    } catch {
+      // Storage may be unavailable; ignore.
+    }
+    inputRef.current?.focus();
+  }
 
   // Hydrate a previously persisted conversation ONLY if it belongs to
   // the current audit's domain. Otherwise clear the stale cache and
@@ -442,9 +482,22 @@ export function Chat({ audit: auditProp }: { audit?: AuditResult | null }) {
         <h2 className="text-sm font-semibold text-card-foreground">
           Ask about your audit
         </h2>
-        <span className="ml-auto text-xs text-muted-foreground">
-          Powered by Gemini
-        </span>
+        <div className="ml-auto flex items-center gap-3">
+          {messages.length > 0 ? (
+            <button
+              type="button"
+              onClick={handleResetChat}
+              disabled={isGenerating}
+              className="inline-flex min-h-[32px] items-center gap-1 rounded px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:pointer-events-none disabled:opacity-50"
+            >
+              <RotateCcw aria-hidden="true" className="size-3" />
+              Reset chat
+            </button>
+          ) : null}
+          <span className="text-xs text-muted-foreground">
+            Powered by Gemini
+          </span>
+        </div>
       </header>
 
       <div className="relative">

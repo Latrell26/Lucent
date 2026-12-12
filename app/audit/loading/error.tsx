@@ -19,7 +19,6 @@ export default function AuditLoadingError({
     <RouteErrorView
       error={error}
       logLabel="Audit loading route error:"
-      badge="Audit interrupted"
       title="The audit screen failed to load"
       description="Retrying restarts the loading screen for the same URL — it does not lose anything because no audit had finished yet."
       retryLabel="Restart the audit screen"

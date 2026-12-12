@@ -1,88 +1,10 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import {
-  AlertTriangle,
-  ArrowRight,
-  CircleAlert,
-  Info,
-} from "lucide-react";
-import { Chat } from "@/components/chat";
-import {
-  type Recommendation,
-} from "@/lib/audit-types";
-import {
-  getAuditSnapshot,
-  subscribeAuditStorage,
-} from "@/lib/audit-storage";
-import { cn } from "@/lib/utils";
-
-const severityMeta: Record<
-  Recommendation["severity"],
-  { label: string; icon: typeof AlertTriangle; badge: string; iconColor: string }
-> = {
-  high: {
-    label: "High priority",
-    icon: CircleAlert,
-    badge: "bg-danger-bg text-danger",
-    iconColor: "text-danger",
-  },
-  medium: {
-    label: "Medium priority",
-    icon: AlertTriangle,
-    badge: "bg-warning-bg text-warning",
-    iconColor: "text-warning",
-  },
-  low: {
-    label: "Low priority",
-    icon: Info,
-    badge: "bg-muted text-muted-foreground",
-    iconColor: "text-muted-foreground",
-  },
-};
-
-function RecommendationRow({
-  recommendation,
-  index,
-}: {
-  recommendation: Recommendation;
-  index: number;
-}) {
-  const meta = severityMeta[recommendation.severity];
-  const Icon = meta.icon;
-
-  return (
-    <article className="py-4">
-      <div className="flex items-start justify-between gap-3">
-        <h3 className="text-sm font-semibold text-foreground">
-          {index + 1}. {recommendation.title}
-        </h3>
-        <span
-          className={cn(
-            "inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold",
-            meta.badge
-          )}
-        >
-          <Icon aria-hidden="true" className="size-3.5" />
-          {meta.label}
-        </span>
-      </div>
-      <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-        {recommendation.body}
-      </p>
-      <div className="mt-2.5 flex items-start gap-2 border-l-2 border-border pl-3">
-        <ArrowRight
-          aria-hidden="true"
-          className={cn("mt-0.5 size-4 shrink-0", meta.iconColor)}
-        />
-        <p className="text-sm font-medium text-foreground">
-          {recommendation.action}
-        </p>
-      </div>
-    </article>
-  );
-}
+import { Chat, type ChatPrefillRequest } from "@/components/chat";
+import { RecommendationsSection } from "@/components/recommendations-section";
+import { getAuditSnapshot, subscribeAuditStorage } from "@/lib/audit-storage";
 
 export default function AiSummaryPage() {
   // Tri-state like the dashboard: undefined = loading, null = no audit
@@ -93,12 +15,18 @@ export default function AiSummaryPage() {
   const audit = useSyncExternalStore(
     subscribeAuditStorage,
     getAuditSnapshot,
-    () => undefined
+    () => undefined,
   );
+  const [prefillRequest, setPrefillRequest] =
+    useState<ChatPrefillRequest | null>(null);
 
   if (audit === undefined) {
     return (
-      <div className="flex flex-col gap-6" aria-busy="true" aria-label="Loading AI summary">
+      <div
+        className="flex flex-col gap-6"
+        aria-busy="true"
+        aria-label="Loading AI summary"
+      >
         <div className="h-8 w-56 animate-pulse rounded-lg bg-muted" />
         <div className="h-64 animate-pulse rounded-xl bg-muted" />
         <div className="h-32 animate-pulse rounded-xl bg-muted" />
@@ -152,7 +80,7 @@ export default function AiSummaryPage() {
       <section aria-labelledby="summary-heading">
         <h1
           id="summary-heading"
-          className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
+          className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl"
         >
           What your results mean
         </h1>
@@ -170,35 +98,22 @@ export default function AiSummaryPage() {
           previous site can leak into the new summary.
         */}
         <div className="min-w-0 lg:col-span-7">
-          <Chat key={audit.url} audit={audit} />
+          <Chat
+            key={audit.url}
+            audit={audit}
+            prefillRequest={prefillRequest}
+          />
         </div>
 
-        <section
-          aria-labelledby="fixes-heading"
-          className="min-w-0 lg:sticky lg:top-20 lg:col-span-5"
-        >
-          <h2
-            id="fixes-heading"
-            className="text-lg font-semibold tracking-tight text-foreground"
-          >
-            What to fix, in order
-          </h2>
-          {audit.recommendations.length > 0 ? (
-            <div className="mt-4 divide-y divide-border border-y border-border">
-              {audit.recommendations.map((recommendation, index) => (
-                <RecommendationRow
-                  key={recommendation.id}
-                  recommendation={recommendation}
-                  index={index}
-                />
-              ))}
-            </div>
-          ) : (
-            <p className="mt-4 border-y border-border py-4 text-sm text-muted-foreground">
-              No recommendations yet — run an audit first, or all checks passed.
-            </p>
-          )}
-        </section>
+        <RecommendationsSection
+          recommendations={audit.recommendations}
+          onAskAi={(text) =>
+            setPrefillRequest((prev) => ({
+              id: (prev?.id ?? 0) + 1,
+              text,
+            }))
+          }
+        />
       </div>
     </div>
   );

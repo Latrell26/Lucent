@@ -20,7 +20,6 @@ export default function RootError({
     <RouteErrorView
       error={error}
       logLabel="App route error:"
-      badge="Something went wrong"
       title="This page couldn't load"
       description="The failed section stopped before it could finish rendering — your last audit is still saved in this tab. Retrying re-renders only this section, not the whole audit."
       retryLabel="Try this section again"
