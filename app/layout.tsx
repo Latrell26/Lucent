@@ -9,11 +9,11 @@ const geist = Geist({ subsets: ["latin"], variable: "--font-geist-sans" });
 
 export const metadata: Metadata = {
   title: {
-    default: "SEO Audit Dashboard",
-    template: "%s | SEO Audit Dashboard",
+    default: "Lucent — SEO Health Audits",
+    template: "%s | Lucent",
   },
   description:
-    "AI-powered SEO health audits that explain results in plain language.",
+    "Clear answers for your website's search health — plain-language SEO audits and prioritized fixes.",
 };
 
 export const viewport: Viewport = {
@@ -22,8 +22,8 @@ export const viewport: Viewport = {
   // Notch-aware layout + prevents iOS Safari from letterboxing fixed UI.
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0f172a" },
+    { media: "(prefers-color-scheme: light)", color: "#faf8f5" },
+    { media: "(prefers-color-scheme: dark)", color: "#121110" },
   ],
 };
 

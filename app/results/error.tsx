@@ -19,7 +19,6 @@ export default function ResultsError({
     <RouteErrorView
       error={error}
       logLabel="Results route error:"
-      badge="Results failed to render"
       title="Your audit data is safe"
       description="The dashboard hit a rendering error. Retrying re-renders this view from the saved audit in this tab — it does not re-run the audit or clear your chat."
       retryLabel="Re-render results"

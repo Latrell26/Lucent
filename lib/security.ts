@@ -123,6 +123,81 @@ export async function assertSafePublicUrl(rawUrl: string): Promise<URL> {
   return parsed;
 }
 
+const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
+
+/**
+ * Performs `fetch()` with SSRF validation on the initial URL and every
+ * redirect hop (`redirect: "manual"`), blocking redirects to private/local hosts.
+ */
+export async function safeFetch(
+  rawUrl: string,
+  init: RequestInit = {},
+  maxRedirects = 3
+): Promise<Response> {
+  let currentUrl = rawUrl;
+  for (let hop = 0; hop <= maxRedirects; hop++) {
+    await assertSafePublicUrl(currentUrl);
+    const res = await fetch(currentUrl, { ...init, redirect: "manual" });
+    if (!REDIRECT_STATUSES.has(res.status)) {
+      return res;
+    }
+    const location = res.headers.get("location");
+    if (!location) {
+      return res;
+    }
+    if (hop === maxRedirects) {
+      throw new Error("Too many redirects.");
+    }
+    currentUrl = new URL(location, currentUrl).toString();
+  }
+  throw new Error("Too many redirects.");
+}
+
+/**
+ * Reads a Response body as UTF-8 text up to `maxBytes`, aborting if
+ * `content-length` or streamed chunks exceed the limit (DoS guard).
+ */
+export async function readTextWithLimit(
+  res: Response,
+  maxBytes = 2 * 1024 * 1024
+): Promise<string> {
+  const declaredLength = Number(res.headers.get("content-length"));
+  if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
+    throw new Error("Response too large.");
+  }
+
+  if (!res.body) {
+    const text = await res.text();
+    if (text.length > maxBytes) throw new Error("Response too large.");
+    return text;
+  }
+
+  const reader = res.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (value) {
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel().catch(() => undefined);
+        throw new Error("Response too large.");
+      }
+      chunks.push(value);
+    }
+  }
+
+  const combined = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    combined.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(combined);
+}
+
 interface RateBucket {
   count: number;
   resetAt: number;

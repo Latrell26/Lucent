@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import {
-  CheckCircle2,
-  AlertTriangle,
   Tag,
   Heading1,
   Image,
@@ -10,10 +8,12 @@ import {
   Zap,
 } from "lucide-react";
 import { AuditForm } from "@/components/audit-form";
+import { AuditPreview } from "@/components/audit-preview";
 
 export const metadata: Metadata = {
-  title: "SEO Audit Dashboard",
-  description: "Audit any website's SEO health and get plain-language fixes.",
+  title: "Lucent — Audit your website's SEO in plain language",
+  description:
+    "Scan up to 10 key pages for technical SEO issues and real page speed, then get a prioritized fix list in plain language.",
 };
 
 const steps = [
@@ -87,83 +87,9 @@ export default function HomePage() {
           </p>
         </div>
 
-        <aside
-          aria-label="Illustrative sample audit output"
-          className="rounded-2xl border border-border/70 bg-card/60 p-5 lg:col-span-5"
-        >
-          <div className="flex items-center justify-between gap-2 border-b border-border/70 pb-3.5">
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-foreground">
-                example-bakery.com
-              </p>
-              <p className="text-xs text-muted-foreground">
-                6 pages audited · Desktop &amp; Mobile
-              </p>
-            </div>
-            <span className="shrink-0 text-[11px] font-medium text-muted-foreground">
-              Illustrative preview
-            </span>
-          </div>
-
-          <div className="mt-4 flex items-baseline justify-between gap-4">
-            <div>
-              <p className="text-xs font-medium text-muted-foreground">
-                Overall SEO score
-              </p>
-              <p className="mt-0.5 text-2xl font-semibold tabular-nums text-foreground">
-                78{" "}
-                <span className="text-sm font-normal text-muted-foreground">
-                  / 100
-                </span>
-              </p>
-            </div>
-            <p className="text-right text-xs text-muted-foreground">
-              4 checks passed
-              <br />2 need attention
-            </p>
-          </div>
-
-          <ul className="mt-4 divide-y divide-border/70 border-y border-border/70 text-xs">
-            <li className="flex items-center justify-between gap-3 py-2.5">
-              <span className="font-medium text-foreground">
-                Page titles &amp; descriptions
-              </span>
-              <span className="inline-flex items-center gap-1 font-medium text-success">
-                <CheckCircle2 aria-hidden="true" className="size-3.5" />
-                Pass
-              </span>
-            </li>
-            <li className="flex items-center justify-between gap-3 py-2.5">
-              <span className="font-medium text-foreground">
-                Heading structure
-              </span>
-              <span className="inline-flex items-center gap-1 font-medium text-warning">
-                <AlertTriangle aria-hidden="true" className="size-3.5" />
-                Needs work
-              </span>
-            </li>
-            <li className="flex items-center justify-between gap-3 py-2.5">
-              <span className="font-medium text-foreground">
-                Mobile speed (LCP)
-              </span>
-              <span className="inline-flex items-center gap-1 font-medium text-warning">
-                <AlertTriangle aria-hidden="true" className="size-3.5" />
-                Needs work
-              </span>
-            </li>
-          </ul>
-
-          <div className="pt-3.5">
-            <p className="text-xs font-semibold text-foreground">
-              Top plain-language fix
-            </p>
-            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-              Your <span className="font-medium text-foreground">/menu</span>{" "}
-              page has two H1 headings. Keep one main H1 at the top so Google
-              knows what the page is about.
-            </p>
-          </div>
-        </aside>
+        <div className="lg:col-span-5">
+          <AuditPreview />
+        </div>
       </section>
 
       <section

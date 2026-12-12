@@ -1,8 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   assertSafePublicUrl,
   checkRateLimit,
   isPrivateOrReservedIp,
+  safeFetch,
 } from "./security";
 
 describe("isPrivateOrReservedIp", () => {
@@ -48,5 +49,27 @@ describe("checkRateLimit", () => {
     const blocked = checkRateLimit(key, 2, 60_000);
     expect(blocked.allowed).toBe(false);
     expect(blocked.retryAfterSec).toBeGreaterThan(0);
+  });
+});
+
+describe("safeFetch", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("blocks redirects to localhost or private IPs", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(null, {
+          status: 302,
+          headers: { location: "http://127.0.0.1:8080/admin" },
+        })
+      )
+    );
+
+    await expect(safeFetch("https://93.184.216.34/start")).rejects.toThrow(
+      /Private or reserved IP/i
+    );
   });
 });

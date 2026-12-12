@@ -24,6 +24,14 @@ const toneLabels = {
 } as const;
 
 export function SpeedChart({ metrics }: { metrics: PsiMetric[] }) {
+  if (metrics.length === 0) {
+    return (
+      <p className="text-sm text-muted-foreground">
+        No PageSpeed lab metrics available for this run.
+      </p>
+    );
+  }
+
   const data = metrics.map((m) => ({
     ...m,
     tone: scoreTone(m.score),
@@ -58,14 +66,24 @@ export function SpeedChart({ metrics }: { metrics: PsiMetric[] }) {
             />
             <Tooltip
               cursor={{ fill: "var(--muted)", opacity: 0.5 }}
-              formatter={(value) => [`${String(value)} / 100`, "Score"]}
-              labelStyle={{ color: "var(--foreground)", fontWeight: 600 }}
-              itemStyle={{ color: "var(--popover-foreground)" }}
-              contentStyle={{
-                background: "var(--popover)",
-                border: "1px solid var(--border)",
-                borderRadius: 8,
-                color: "var(--popover-foreground)",
+              content={({ active, payload }) => {
+                if (!active || !payload?.length) return null;
+                const row = payload[0].payload as {
+                  label: string;
+                  value: string;
+                  score: number;
+                };
+                return (
+                  <div className="rounded-lg border border-border bg-card px-3 py-2 text-xs shadow-sm">
+                    <p className="font-semibold text-card-foreground">
+                      {row.label}
+                    </p>
+                    <p className="mt-0.5 tabular-nums text-muted-foreground">
+                      Score: {row.score} / 100
+                      {row.value ? ` · ${row.value}` : ""}
+                    </p>
+                  </div>
+                );
               }}
             />
             <Bar dataKey="score" radius={4} barSize={18}>

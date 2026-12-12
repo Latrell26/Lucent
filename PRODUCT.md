@@ -33,7 +33,7 @@ Unlike conventional SEO tools that dump raw pass/fail tables and technical jargo
 
 ## Brand Commitments
 
-- **Name:** `SEO Audit Dashboard` (standalone product; built as a FlyRank AI internship capstone, with FlyRank AI attribution kept as background context rather than a binding product brand).
+- **Name:** `Lucent` (SEO Audit Dashboard; built as a FlyRank AI internship capstone, with FlyRank AI attribution kept as background context rather than a binding product brand).
 - **Voice:** Plain-language, jargon-free, actionable, and honest about partial results or failures.
 
 ## Evidence on Hand

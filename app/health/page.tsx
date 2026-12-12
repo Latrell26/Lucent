@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import { notFound } from "next/navigation";
 import { CheckCircle2, Clock, Globe, XCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -9,6 +10,18 @@ export const metadata: Metadata = {
 };
 
 export const dynamic = "force-dynamic";
+
+/**
+ * Health endpoint is a dev-only operational tool. In production it 404s so
+ * it can't be probed or indexed, keeping deployment details off the public
+ * surface. The footer link to /health is already gated to non-production.
+ */
+export default async function HealthPage() {
+  if (process.env.NODE_ENV === "production") {
+    notFound();
+  }
+
+  let data: HealthData | null = null;
 
 type HealthData = {
   status: string;
@@ -33,7 +46,7 @@ async function getHealth(): Promise<HealthData> {
   return res.json() as Promise<HealthData>;
 }
 
-function StatusCard({
+function StatusItem({
   label,
   value,
   tone = "info",
@@ -48,7 +61,7 @@ function StatusCard({
     CustomIcon ?? (tone === "ok" ? CheckCircle2 : tone === "error" ? XCircle : Globe);
 
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-border bg-card p-5">
+    <div className="flex items-center gap-3.5 py-4">
       <span
         aria-hidden="true"
         className={cn(
@@ -63,12 +76,10 @@ function StatusCard({
         <Icon className="size-4" />
       </span>
       <div className="min-w-0">
-        <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-          {label}
-        </p>
+        <p className="text-xs font-medium text-muted-foreground">{label}</p>
         <p
           className={cn(
-            "mt-0.5 truncate text-base font-bold",
+            "mt-0.5 truncate text-sm font-semibold",
             tone === "ok"
               ? "text-success"
               : tone === "error"
@@ -96,7 +107,7 @@ export default async function HealthPage() {
   return (
     <div className="flex flex-col items-start gap-8 pb-8">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
           System health
         </h1>
         <p className="mt-1.5 max-w-prose text-sm text-muted-foreground">
@@ -105,24 +116,24 @@ export default async function HealthPage() {
       </div>
 
       {data ? (
-        <div className="grid w-full gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <StatusCard
+        <div className="grid w-full gap-x-8 divide-y divide-border/70 border-y border-border/70 sm:grid-cols-2 lg:grid-cols-3">
+          <StatusItem
             label="Status"
             value={data.status}
             tone={data.status.toLowerCase() === "ok" ? "ok" : "error"}
           />
-          <StatusCard label="Region" value={data.region} icon={Globe} />
-          <StatusCard
+          <StatusItem label="Region" value={data.region} icon={Globe} />
+          <StatusItem
             label="Checked at"
             value={new Date(data.timestamp).toLocaleString()}
             icon={Clock}
           />
-          <StatusCard
+          <StatusItem
             label="Gemini API key"
             value={data.env.geminiConfigured ? "Configured" : "Not set"}
             tone={data.env.geminiConfigured ? "ok" : "error"}
           />
-          <StatusCard
+          <StatusItem
             label="PageSpeed API key"
             value={data.env.psiConfigured ? "Configured" : "Not set"}
             tone={data.env.psiConfigured ? "ok" : "error"}
@@ -140,7 +151,7 @@ export default async function HealthPage() {
         </div>
       )}
 
-      <p className="rounded-md bg-muted px-4 py-2 text-xs font-medium text-muted-foreground">
+      <p className="text-xs text-muted-foreground">
         Fetched server-side from /api/health — reports booleans only, never key
         values.
       </p>
