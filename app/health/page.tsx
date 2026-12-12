@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import { notFound } from "next/navigation";
 import { CheckCircle2, Clock, Globe, XCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -9,6 +10,18 @@ export const metadata: Metadata = {
 };
 
 export const dynamic = "force-dynamic";
+
+/**
+ * Health endpoint is a dev-only operational tool. In production it 404s so
+ * it can't be probed or indexed, keeping deployment details off the public
+ * surface. The footer link to /health is already gated to non-production.
+ */
+export default async function HealthPage() {
+  if (process.env.NODE_ENV === "production") {
+    notFound();
+  }
+
+  let data: HealthData | null = null;
 
 type HealthData = {
   status: string;
