@@ -59,13 +59,29 @@ export async function POST(req: Request) {
     );
   }
 
+  let parsedBody: unknown;
+  try {
+    parsedBody = await req.json();
+  } catch {
+    return Response.json({ error: "Invalid JSON body." }, { status: 400 });
+  }
+
   const {
     messages,
     audit,
-  }: { messages: UIMessage[]; audit?: unknown } = await req.json();
+  }: { messages?: UIMessage[]; audit?: unknown } =
+    typeof parsedBody === "object" && parsedBody !== null
+      ? (parsedBody as { messages?: UIMessage[]; audit?: unknown })
+      : {};
 
   if (!Array.isArray(messages)) {
     return Response.json({ error: "messages required" }, { status: 400 });
+  }
+  if (messages.length > 50) {
+    return Response.json(
+      { error: "Conversation is too long. Reset chat to continue." },
+      { status: 400 }
+    );
   }
 
   // The chat is only mounted when a real audit exists (the AI summary

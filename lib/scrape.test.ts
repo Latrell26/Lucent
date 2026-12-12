@@ -63,4 +63,21 @@ describe("parseChecks", () => {
     expect(res.headingStructure?.hasMultipleH1).toBe(true);
     expect(res.altText?.status).toBe("partial");
   });
+
+  it("marks skipped heading levels (H1 to H3) as partial", () => {
+    const html = `
+      <html>
+        <head><title>Test</title></head>
+        <body>
+          <h1>Main</h1>
+          <h3>Subsection</h3>
+        </body>
+      </html>
+    `;
+
+    const res = parseChecks(html);
+    expect(res.headingStructure?.status).toBe("partial");
+    expect(res.headingStructure?.skippedLevels).toBe(true);
+    expect(res.headingStructure?.h1Count).toBe(1);
+  });
 });

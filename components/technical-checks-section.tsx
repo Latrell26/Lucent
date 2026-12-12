@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type KeyboardEvent } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   AlertTriangle,
@@ -119,6 +119,7 @@ function CheckRow({
 
 export function TechnicalChecksSection({ checks }: { checks: AuditCheck[] }) {
   const [filter, setFilter] = useState<CheckFilter>("all");
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const prefersReducedMotion = useReducedMotion() ?? false;
 
   const attentionChecks = checks.filter((c) => c.status !== "pass");
@@ -141,11 +142,15 @@ export function TechnicalChecksSection({ checks }: { checks: AuditCheck[] }) {
     event: KeyboardEvent<HTMLButtonElement>,
     index: number,
   ) {
-    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+    let nextIndex: number | null = null;
+    if (event.key === "ArrowRight") nextIndex = (index + 1) % tabs.length;
+    else if (event.key === "ArrowLeft") nextIndex = (index - 1 + tabs.length) % tabs.length;
+    else if (event.key === "Home") nextIndex = 0;
+    else if (event.key === "End") nextIndex = tabs.length - 1;
+    if (nextIndex === null) return;
     event.preventDefault();
-    const delta = event.key === "ArrowRight" ? 1 : -1;
-    const nextIndex = (index + delta + tabs.length) % tabs.length;
     setFilter(tabs[nextIndex].id);
+    tabRefs.current[nextIndex]?.focus();
   }
 
   return (
@@ -173,9 +178,14 @@ export function TechnicalChecksSection({ checks }: { checks: AuditCheck[] }) {
             return (
               <button
                 key={tab.id}
+                ref={(el) => {
+                  tabRefs.current[index] = el;
+                }}
+                id={`checks-tab-${tab.id}`}
                 type="button"
                 role="tab"
                 aria-selected={selected}
+                aria-controls="checks-tabpanel"
                 tabIndex={selected ? 0 : -1}
                 onClick={() => setFilter(tab.id)}
                 onKeyDown={(event) => handleTabKeyDown(event, index)}
@@ -208,23 +218,29 @@ export function TechnicalChecksSection({ checks }: { checks: AuditCheck[] }) {
         </div>
       </div>
 
-      {visibleChecks.length > 0 ? (
-        <div className="mt-4 grid w-full gap-x-10 divide-y divide-border/70 border-y border-border/70 sm:grid-cols-2">
-          {visibleChecks.map((check) => (
-            <CheckRow
-              key={check.id}
-              check={check}
-              prefersReducedMotion={prefersReducedMotion}
-            />
-          ))}
-        </div>
-      ) : (
-        <p className="mt-4 border-y border-border/70 py-6 text-sm text-muted-foreground">
-          {filter === "attention"
-            ? "All technical checks passed — nothing needs attention here."
-            : "No checks passed in this audit."}
-        </p>
-      )}
+      <div
+        id="checks-tabpanel"
+        role="tabpanel"
+        aria-labelledby={`checks-tab-${filter}`}
+      >
+        {visibleChecks.length > 0 ? (
+          <div className="mt-4 grid w-full gap-x-10 divide-y divide-border/70 border-y border-border/70 sm:grid-cols-2">
+            {visibleChecks.map((check) => (
+              <CheckRow
+                key={check.id}
+                check={check}
+                prefersReducedMotion={prefersReducedMotion}
+              />
+            ))}
+          </div>
+        ) : (
+          <p className="mt-4 border-y border-border/70 py-6 text-sm text-muted-foreground">
+            {filter === "attention"
+              ? "All technical checks passed — nothing needs attention here."
+              : "No checks passed in this audit."}
+          </p>
+        )}
+      </div>
     </section>
   );
 }

@@ -55,16 +55,19 @@ const markdownComponents: Components = {
   ),
   li: ({ children }) => <li>{children}</li>,
   strong: ({ children }) => <strong className="font-semibold">{children}</strong>,
-  a: ({ href, children }) => (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="text-primary underline underline-offset-2"
-    >
-      {children}
-    </a>
-  ),
+  a: ({ href, children }) => {
+    const safeHref = href && /^https?:\/\//i.test(href) ? href : undefined;
+    return (
+      <a
+        href={safeHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-primary underline underline-offset-2"
+      >
+        {children}
+      </a>
+    );
+  },
   code: ({ children }) => (
     <code className="rounded bg-background/70 px-1 py-0.5 font-mono text-[0.9em]">
       {children}

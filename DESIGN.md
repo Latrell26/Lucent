@@ -1,24 +1,24 @@
-# Design System — SEO Audit Dashboard
+# Design System — Lucent (SEO Audit Dashboard)
 
-This document records the established visual system, layout grammar, motion rules, and accessibility floor for `SEO Audit Dashboard`.
+This document records the established visual system, layout grammar, motion rules, and accessibility floor for `Lucent`.
 
 ## 1. Visual World & Color Tokens
 
-**Tone:** Calm, editorial **slate & emerald** (`Operate` mode with a focused `Persuade` entry hero on `/`). Color encodes primary action, selection, and diagnostic status rather than decoration.
+**Tone:** Calm, editorial **warm paper, ink & terracotta** (`Operate` mode with a focused `Persuade` entry hero on `/`). Color encodes primary action, selection, and diagnostic status rather than decoration—avoiding generic SaaS blue/purple/emerald defaults.
 
 Defined in `app/globals.css` (`@theme`, `:root`, `.dark`):
 
 | Role | Light (`:root`) | Dark (`.dark`) | Notes |
 |---|---|---|---|
-| Canvas (`--background`) | `#ffffff` | `#0b1120` | Cool slate dark canvas |
-| Elevated surface (`--card` / `--popover`) | `#ffffff` | `#111827` | Used for interactive panels (`AuditPreview`, `Chat`, tooltips) |
-| Muted surface (`--muted`) | `#f1f5f9` | `#1e293b` | Segmented tab tracks, skeleton placeholders |
-| Primary text (`--foreground`) | `#0f172a` | `#f8fafc` | High-contrast slate |
-| Secondary text (`--muted-foreground`) | `#475569` | `#94a3b8` | WCAG AA ≥4.5:1 on canvas & muted |
-| Brand primary (`--primary`) | `#047857` | `#10b981` | WCAG AA (`5.48:1` with `#ffffff` light; `#022c22` dark) |
-| Focus ring (`--ring`) | `#047857` | `#10b981` | `focus-visible:ring-3 focus-visible:ring-primary/30` |
-| Hairline border (`--border`) | `#e2e8f0` | `rgb(148 163 184 / 0.16)` | Often softened to `border-border/70` |
-| Status (`success` / `warning` / `danger`) | `#15803d` / `#b45309` / `#dc2626` | `#4ade80` / `#fbbf24` / `#f87171` | Paired with icon + text (never color alone) |
+| Canvas (`--background`) | `#faf8f5` | `#121110` | Warm editorial paper / warm charcoal |
+| Elevated surface (`--card` / `--popover`) | `#ffffff` | `#1b1917` | Used for interactive panels (`AuditPreview`, `Chat`, tooltips) |
+| Muted surface (`--muted`) | `#f1ede6` | `#262320` | Segmented tab tracks, skeleton placeholders |
+| Primary text (`--foreground`) | `#181614` | `#f5f2ed` | Warm ink |
+| Secondary text (`--muted-foreground`) | `#5c5750` | `#a8a299` | WCAG AA ≥4.5:1 on canvas & muted |
+| Brand primary (`--primary`) | `#b83b1d` | `#ea7052` | Terracotta (`5.4:1` with `#ffffff` light; `#1a0d08` dark) |
+| Focus ring (`--ring`) | `#b83b1d` | `#ea7052` | `focus-visible:ring-3 focus-visible:ring-primary/30` |
+| Hairline border (`--border`) | `#e4dfd6` | `rgb(231 224 214 / 0.14)` | Often softened to `border-border/70` |
+| Status (`success` / `warning` / `danger`) | `#166534` / `#a16207` / `#b91c1c` | `#4ade80` / `#fbbf24` / `#f87171` | Paired with icon + text (never color alone) |
 
 **Chart rule:** Recharts components (`SpeedChart`, `PageComparisonChart`) must use CSS custom properties synced in both `:root` and `.dark` (`--muted-foreground`, `--foreground`, `--popover`, `--popover-foreground`) and set `itemStyle` on `<Tooltip>` so dark-mode text never falls back to black.
 

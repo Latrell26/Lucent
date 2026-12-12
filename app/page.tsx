@@ -11,8 +11,9 @@ import { AuditForm } from "@/components/audit-form";
 import { AuditPreview } from "@/components/audit-preview";
 
 export const metadata: Metadata = {
-  title: "SEO Audit Dashboard",
-  description: "Audit any website's SEO health and get plain-language fixes.",
+  title: "Lucent — Audit your website's SEO in plain language",
+  description:
+    "Scan up to 10 key pages for technical SEO issues and real page speed, then get a prioritized fix list in plain language.",
 };
 
 const steps = [

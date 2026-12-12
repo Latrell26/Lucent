@@ -27,7 +27,8 @@ export function ScoreGauge({
   label: string;
   size?: number;
 }) {
-  const clamped = Math.max(0, Math.min(100, value));
+  const isUnavailable = value < 0;
+  const clamped = isUnavailable ? 0 : Math.max(0, Math.min(100, value));
   const tone = scoreTone(clamped);
   const strokeWidth = Math.round(size * 0.07);
   const radius = (size - strokeWidth) / 2;
@@ -38,7 +39,11 @@ export function ScoreGauge({
     <div
       className="flex flex-col items-center gap-2"
       role="img"
-      aria-label={`${label}: ${clamped} out of 100, ${toneLabels[tone]}`}
+      aria-label={
+        isUnavailable
+          ? `${label}: N/A (not measured)`
+          : `${label}: ${clamped} out of 100, ${toneLabels[tone]}`
+      }
     >
       <div className="relative" aria-hidden="true">
         <svg
@@ -55,23 +60,31 @@ export function ScoreGauge({
             strokeWidth={strokeWidth}
             className="stroke-muted"
           />
-          <circle
-            cx={size / 2}
-            cy={size / 2}
-            r={radius}
-            fill="none"
-            strokeWidth={strokeWidth}
-            strokeLinecap="round"
-            stroke={toneColors[tone]}
-            strokeDasharray={circumference}
-            strokeDashoffset={offset}
-            className="transition-[stroke-dashoffset] duration-700 ease-out"
-          />
+          {!isUnavailable ? (
+            <circle
+              cx={size / 2}
+              cy={size / 2}
+              r={radius}
+              fill="none"
+              strokeWidth={strokeWidth}
+              strokeLinecap="round"
+              stroke={toneColors[tone]}
+              strokeDasharray={circumference}
+              strokeDashoffset={offset}
+              className="transition-[stroke-dashoffset] duration-700 ease-out"
+            />
+          ) : null}
         </svg>
         <div className="absolute inset-0 flex items-center justify-center">
-          <span className={`text-4xl font-bold tabular-nums ${toneText[tone]}`}>
-            {clamped}
-          </span>
+          {isUnavailable ? (
+            <span className="text-2xl font-semibold text-muted-foreground">
+              N/A
+            </span>
+          ) : (
+            <span className={`text-4xl font-semibold tabular-nums ${toneText[tone]}`}>
+              {clamped}
+            </span>
+          )}
         </div>
       </div>
       <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">

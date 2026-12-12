@@ -25,8 +25,8 @@ export function ResultsTabs() {
             aria-current={active ? "page" : undefined}
             className={
               active
-                ? "-mb-px inline-flex min-h-[44px] items-center border-b-2 border-primary px-3.5 text-sm font-semibold text-primary"
-                : "inline-flex min-h-[44px] items-center px-3.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+                ? "-mb-px inline-flex min-h-[44px] items-center rounded-t-md border-b-2 border-primary px-3.5 text-sm font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                : "inline-flex min-h-[44px] items-center rounded-t-md px-3.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
             }
           >
             {tab.label}

@@ -8,29 +8,29 @@
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
 
-  /* Brand — #047857 on white is 5.48:1 (WCAG AA compliant) */
-  --color-primary: #047857;
+  /* Brand — #b83b1d terracotta on warm paper/white (>5.4:1 WCAG AA) */
+  --color-primary: #b83b1d;
   --color-primary-foreground: #ffffff;
-  --color-primary-hover: #065f46;
+  --color-primary-hover: #9a2f15;
 
   /* Surfaces */
-  --color-background: #ffffff;
-  --color-foreground: #0f172a;
+  --color-background: #faf8f5;
+  --color-foreground: #181614;
   --color-card: #ffffff;
-  --color-card-foreground: #0f172a;
-  --color-muted: #f1f5f9;
-  --color-muted-foreground: #64748b;
+  --color-card-foreground: #181614;
+  --color-muted: #f1ede6;
+  --color-muted-foreground: #5c5750;
 
   /* Lines */
-  --color-border: #e2e8f0;
-  --color-input: #cbd5e1;
+  --color-border: #e4dfd6;
+  --color-input: #cfc8bc;
 
-  /* Status — used for pass/fail/partial audit checks */
-  --color-success: #16a34a;
-  --color-success-bg: #f0fdf4;
-  --color-warning: #d97706;
-  --color-warning-bg: #fffbeb;
-  --color-danger: #dc2626;
+  /* Status — harmonized for warm paper (WCAG AA) */
+  --color-success: #166534;
+  --color-success-bg: #eef7f0;
+  --color-warning: #a16207;
+  --color-warning-bg: #fef9ec;
+  --color-danger: #b91c1c;
   --color-danger-bg: #fef2f2;
 
   /* Radius */
@@ -130,77 +130,88 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: #047857;
+  --background: #faf8f5;
+  --foreground: #181614;
+  --card: #ffffff;
+  --card-foreground: #181614;
+  --popover: #ffffff;
+  --popover-foreground: #181614;
+  --primary: #b83b1d;
   --primary-foreground: #ffffff;
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: #047857;
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  --secondary: #f1ede6;
+  --secondary-foreground: #181614;
+  --muted: #f1ede6;
+  --muted-foreground: #5c5750;
+  --accent: #fdf2ef;
+  --accent-foreground: #9a2f15;
+  --destructive: #b91c1c;
+  --border: #e4dfd6;
+  --input: #cfc8bc;
+  --ring: #b83b1d;
+  --chart-1: #b83b1d;
+  --chart-2: #0f766e;
+  --chart-3: #a16207;
+  --chart-4: #475569;
+  --chart-5: #78716c;
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar: #f5f2ec;
+  --sidebar-foreground: #181614;
+  --sidebar-primary: #b83b1d;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #fdf2ef;
+  --sidebar-accent-foreground: #9a2f15;
+  --sidebar-border: #e4dfd6;
+  --sidebar-ring: #b83b1d;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: #10b981;
-  --primary-foreground: #022c22;
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: #10b981;
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: #121110;
+  --foreground: #f5f2ed;
+  --card: #1b1917;
+  --card-foreground: #f5f2ed;
+  --popover: #1b1917;
+  --popover-foreground: #f5f2ed;
+  --primary: #ea7052;
+  --primary-foreground: #1a0d08;
+  --secondary: #262320;
+  --secondary-foreground: #f5f2ed;
+  --muted: #262320;
+  --muted-foreground: #a8a299;
+  --accent: #331c15;
+  --accent-foreground: #fbd5ca;
+  --destructive: #f87171;
+  --border: rgb(231 224 214 / 0.14);
+  --input: rgb(231 224 214 / 0.22);
+  --ring: #ea7052;
+  --chart-1: #ea7052;
+  --chart-2: #2dd4bf;
+  --chart-3: #fbbf24;
+  --chart-4: #94a3b8;
+  --chart-5: #a8a299;
+  --sidebar: #1b1917;
+  --sidebar-foreground: #f5f2ed;
+  --sidebar-primary: #ea7052;
+  --sidebar-primary-foreground: #1a0d08;
+  --sidebar-accent: #331c15;
+  --sidebar-accent-foreground: #fbd5ca;
+  --sidebar-border: rgb(231 224 214 / 0.14);
+  --sidebar-ring: #ea7052;
 
-  /* Brand — brighter emerald on dark surfaces */
-  --color-primary: #10b981;
-  --color-primary-hover: #34d399;
-  --color-primary-foreground: #022c22;
+  /* Surfaces — synced for direct var(--color-*) consumers */
+  --color-background: #121110;
+  --color-foreground: #f5f2ed;
+  --color-card: #1b1917;
+  --color-card-foreground: #f5f2ed;
+  --color-popover: #1b1917;
+  --color-popover-foreground: #f5f2ed;
+  --color-muted: #262320;
+  --color-muted-foreground: #a8a299;
+  --color-border: rgb(231 224 214 / 0.14);
+
+  /* Brand — warm coral-terracotta on dark stone */
+  --color-primary: #ea7052;
+  --color-primary-hover: #f08c73;
+  --color-primary-foreground: #1a0d08;
 
   /* Status — tuned for dark backgrounds */
   --color-success: #4ade80;

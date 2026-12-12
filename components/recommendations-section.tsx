@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type KeyboardEvent } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   AlertTriangle,
@@ -101,6 +101,7 @@ export function RecommendationsSection({
   onAskAi: (prompt: string) => void;
 }) {
   const [filter, setFilter] = useState<SeverityFilter>("all");
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const prefersReducedMotion = useReducedMotion() ?? false;
 
   const highList = recommendations.filter((r) => r.severity === "high");
@@ -123,11 +124,15 @@ export function RecommendationsSection({
     event: KeyboardEvent<HTMLButtonElement>,
     index: number,
   ) {
-    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+    let nextIndex: number | null = null;
+    if (event.key === "ArrowRight") nextIndex = (index + 1) % tabs.length;
+    else if (event.key === "ArrowLeft") nextIndex = (index - 1 + tabs.length) % tabs.length;
+    else if (event.key === "Home") nextIndex = 0;
+    else if (event.key === "End") nextIndex = tabs.length - 1;
+    if (nextIndex === null) return;
     event.preventDefault();
-    const delta = event.key === "ArrowRight" ? 1 : -1;
-    const nextIndex = (index + delta + tabs.length) % tabs.length;
     setFilter(tabs[nextIndex].id);
+    tabRefs.current[nextIndex]?.focus();
   }
 
   return (
@@ -154,9 +159,14 @@ export function RecommendationsSection({
               return (
                 <button
                   key={tab.id}
+                  ref={(el) => {
+                    tabRefs.current[index] = el;
+                  }}
+                  id={`rec-tab-${tab.id}`}
                   type="button"
                   role="tab"
                   aria-selected={selected}
+                  aria-controls="rec-tabpanel"
                   tabIndex={selected ? 0 : -1}
                   onClick={() => setFilter(tab.id)}
                   onKeyDown={(event) => handleTabKeyDown(event, index)}
@@ -194,21 +204,29 @@ export function RecommendationsSection({
         <p className="mt-4 border-y border-border/70 py-4 text-sm text-muted-foreground">
           No recommendations yet — run an audit first, or all checks passed.
         </p>
-      ) : visible.length > 0 ? (
-        <div className="mt-4 divide-y divide-border/70 border-y border-border/70">
-          {visible.map((recommendation, index) => (
-            <RecommendationRow
-              key={recommendation.id}
-              recommendation={recommendation}
-              index={index}
-              onAskAi={onAskAi}
-            />
-          ))}
-        </div>
       ) : (
-        <p className="mt-4 border-y border-border/70 py-4 text-sm text-muted-foreground">
-          No {filter}-priority fixes in this audit.
-        </p>
+        <div
+          id="rec-tabpanel"
+          role="tabpanel"
+          aria-labelledby={`rec-tab-${filter}`}
+        >
+          {visible.length > 0 ? (
+            <div className="mt-4 divide-y divide-border/70 border-y border-border/70">
+              {visible.map((recommendation, index) => (
+                <RecommendationRow
+                  key={recommendation.id}
+                  recommendation={recommendation}
+                  index={index}
+                  onAskAi={onAskAi}
+                />
+              ))}
+            </div>
+          ) : (
+            <p className="mt-4 border-y border-border/70 py-4 text-sm text-muted-foreground">
+              No {filter}-priority fixes in this audit.
+            </p>
+          )}
+        </div>
       )}
     </section>
   );

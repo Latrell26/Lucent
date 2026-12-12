@@ -74,9 +74,9 @@ const createMockIcon = (name: string) => {
 
 const lucideIcons = [
   "Search", "X", "CheckCircle2", "AlertTriangle", "XCircle", "Gauge", "ListChecks",
-  "Sparkles", "ChevronDown", "Loader2", "RotateCcw", "TriangleAlert", "ArrowLeftRight",
+  "Sparkles", "ChevronDown", "ChevronRight", "Loader2", "RotateCcw", "TriangleAlert", "ArrowLeftRight",
   "CircleAlert", "Info", "ArrowRight", "Trophy", "DefaultChatTransport", "Check",
-  "Tag", "Heading1", "Image", "Link2", "Map", "Zap"
+  "Tag", "Heading1", "Image", "Link2", "Map", "Zap", "MessageSquarePlus"
 ];
 
 vi.mock("lucide-react", () => {

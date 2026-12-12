@@ -2,7 +2,7 @@ import { parse } from "tldts";
 import { fetchHTML, parseChecks } from "@/lib/scrape";
 import { getPageSpeed } from "@/lib/psi";
 import type { PageSpeedOptions, PsiResult } from "@/lib/psi";
-import { assertSafePublicUrl, checkRateLimit, getClientIp } from "@/lib/security";
+import { assertSafePublicUrl, checkRateLimit, getClientIp, readTextWithLimit, safeFetch } from "@/lib/security";
 
 const MAX_PAGES = 10;
 
@@ -94,13 +94,12 @@ function prioritizeShallowUrls(urls: string[], domainEtld: string): string[] {
 
 async function fetchText(url: string): Promise<string | null> {
   try {
-    await assertSafePublicUrl(url);
-    const res = await fetch(url, {
+    const res = await safeFetch(url, {
       headers: { "User-Agent": "Mozilla/5.0" },
       signal: AbortSignal.timeout(12000),
     });
     if (!res.ok) return null;
-    return await res.text();
+    return await readTextWithLimit(res, 512 * 1024);
   } catch {
     return null;
   }

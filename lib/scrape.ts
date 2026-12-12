@@ -1,12 +1,13 @@
 import { load } from "cheerio";
 import type { CheckStatus } from "@/lib/types";
+import { readTextWithLimit, safeFetch } from "@/lib/security";
 
 export async function fetchHTML(
   url: string,
   timeoutMs = 12000
 ): Promise<FetchHTMLResult> {
   try {
-    const res = await fetch(url, {
+    const res = await safeFetch(url, {
       headers: {
         "User-Agent":
           "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
@@ -23,7 +24,15 @@ export async function fetchHTML(
       return { success: false, error: `HTTP ${res.status}` };
     }
 
-    const html = await res.text();
+    const contentType = res.headers.get("content-type")?.toLowerCase() ?? "";
+    if (
+      contentType &&
+      !/text\/|application\/(?:xhtml\+xml|xml|json)|charset=/.test(contentType)
+    ) {
+      return { success: false, error: `Unsupported content type (${contentType.split(";")[0]})` };
+    }
+
+    const html = await readTextWithLimit(res, 2 * 1024 * 1024);
     return { success: true, html };
   } catch (error) {
     return { success: false, error: error instanceof Error ? error.message : String(error) };
@@ -98,10 +107,21 @@ export function parseChecks(html: string) {
   const h2Count = $("h2").length;
   const h3Count = $("h3").length;
   const hasMultipleH1 = h1Count > 1;
-  const skippedLevels = /* simplified check */ false; // would need full hierarchy analysis
+  let prevLevel = 0;
+  let skippedLevels = false;
+  $("h1, h2, h3, h4, h5, h6").each((_, el) => {
+    const tag = "tagName" in el ? el.tagName?.toLowerCase() : "";
+    const level = tag ? Number(tag.slice(1)) : 0;
+    if (level > 0) {
+      if (prevLevel > 0 && level > prevLevel + 1) {
+        skippedLevels = true;
+      }
+      prevLevel = level;
+    }
+  });
   const totalHeadings = h1Count + h2Count + h3Count;
 
-  if (h1Count === 1 && !hasMultipleH1) {
+  if (h1Count === 1 && !hasMultipleH1 && !skippedLevels) {
     result.headingStructure = {
       label: "Heading structure",
       status: "pass",

@@ -47,7 +47,7 @@ test.beforeEach(async ({ page }) => {
 test("primary audit flow: home -> loading -> results", async ({ page }) => {
   await page.goto("/");
 
-  await expect(page).toHaveTitle(/SEO Audit/);
+  await expect(page).toHaveTitle(/Lucent/);
 
   await page.fill('[placeholder="https://example.com"]', "https://example.com");
   await page.click('button:has-text("Run audit")');
