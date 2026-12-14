@@ -1,10 +1,10 @@
 # AGENTS.md
 
 ## Purpose
-SEO Audit Dashboard — AI-powered tool that audits a website's SEO health and explains results in plain language. Capstone project, FlyRank AI internship.
+Lucent — AI-powered SEO audit tool that scores a website's technical SEO health and explains the results in plain language. Capstone project, FlyRank AI internship. Live at https://lucent-audit.vercel.app.
 
 ## Assistant
-- OpenCode (terminal-based AI coding agent)
+- OpenCode (terminal-based AI coding agent), configured in `opencode.jsonc`
 
 ## Stack
 - Node.js (LTS), Git
@@ -13,10 +13,12 @@ SEO Audit Dashboard — AI-powered tool that audits a website's SEO health and e
 - No persistence in MVP (audits are ephemeral); Supabase deferred to Planned
 
 ## Commands
-- npm run dev       # start dev server
-- npm run build     # production build
-- npm run lint      # lint
-- npm test          # run tests
+- npm run dev              # start dev server
+- npm run build            # production build
+- npm run lint             # lint
+- npm test                 # unit/component tests
+- npm run test:e2e         # Playwright end-to-end (mocks /api/audit)
+- npm run verify:browsers  # cross-browser smoke pass against production
 
 ## Agents
 - frontend (React/Next.js, Tailwind, Recharts) — .opencode/agents/frontend.md

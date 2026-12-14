@@ -1,7 +1,7 @@
 # Accessibility & Performance Audit (`AUDIT.md`)
 
-**Preview URL audited:** `https://abc-latrell26s-projects.vercel.app`  
-**Audit scope:** Mobile preset (Lighthouse CLI + Playwright 390×844 viewport), keyboard-only navigation pass, and AI chat accessibility verification.
+**Live URL audited:** `https://lucent-audit.vercel.app`  
+**Audit scope:** Mobile preset (Lighthouse CLI + Playwright 390×844 viewport), keyboard-only navigation pass, AI chat accessibility verification, and a cross-browser smoke pass (Chromium, Firefox, WebKit desktop, iPhone 15 WebKit).
 
 ---
 
@@ -63,7 +63,7 @@
 Tested on mobile viewport (`390×844`) via Playwright keyboard navigation (`Tab`, `Enter`, `Space`):
 
 1. **Home (`/`):**
-   - Tab order verified: `Skip to main content` → `SEO Audit Dashboard` logo → `Home` → `Results` → `Toggle color theme` → `#audit-url` input → `Run audit` button → `Health` footer link.
+   - Tab order verified: `Skip to main content` → `Lucent` logo → `Home` → `Results` → `Toggle color theme` → `#audit-url` input → `Run audit` button → `Health` footer link.
 2. **Results (`/results`):**
    - Populated with a 2-page `AuditResult` in `sessionStorage`.
    - Zero horizontal overflow (`overflowX: false`), 5 expandable `<details>` check cards accessible via `Enter`/`Space`, `CLS = 0`.
@@ -94,6 +94,36 @@ Tested on mobile viewport (`390×844`) via Playwright keyboard navigation (`Tab`
 
 ## 5. Verification
 
-- `npm run lint` — passed (`0` errors).
-- `npm test` — `3/3` test files passed (`15/15` tests).
+- `npm run lint` — passed (`0` errors; warnings are pre-existing unused-variable notices).
+- `npm test` — `9/9` test files passed (`46/46` tests).
+- `npm run build` — passed (TypeScript included).
 - `npx tsc --noEmit` — passed (`0` errors).
+
+---
+
+## 6. Cross-Browser Pass (Production)
+
+Run against `https://lucent-audit.vercel.app` with
+[`scripts/cross-browser-check.mjs`](scripts/cross-browser-check.mjs)
+(`npm run verify:browsers`). The script seeds a representative audit in
+`sessionStorage`, then checks each engine for: page title, visible `h1`,
+results dashboard contents (score, technical checks, page speed), the chat
+input on `/results/ai-summary`, mobile nav opening, zero horizontal
+overflow, and **zero console errors or page exceptions**.
+
+| Engine | Version | Home | Results | AI summary | Mobile nav | Console |
+|---|---|---|---|---|---|---|
+| Chromium (Chrome/Edge) | 143 | ✅ | ✅ | ✅ | n/a | clean |
+| Firefox | 155 | ✅ | ✅ | ✅ | n/a | clean |
+| WebKit (Safari engine, desktop) | 26.6 | ✅ | ✅ | ✅ | n/a | clean |
+| WebKit + iPhone 15 profile | 26.6 | ✅ | ✅ | ✅ | ✅ | clean |
+
+**Honest caveat:** Safari and mobile Safari were verified through
+Playwright's WebKit builds — the same engine as Safari, but not a physical
+Apple device and not the exact iOS version string. This is engine coverage;
+it is not a substitute for a real iPhone smoke test.
+
+One real defect came out of this pass: Firefox logged a CSP violation on
+every route because Zod's feature probe calls `new Function("")` inside a
+`try/catch`. The console is clean now that the probe is disabled
+(`lib/zod-config.ts`) — the CSP itself was not weakened.

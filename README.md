@@ -1,35 +1,133 @@
-# SEO Audit Dashboard
+# Lucent
 
-An AI-powered web dashboard that audits a website's SEO health and explains the results in plain language.
+**Plain-language SEO audits for people who don't speak SEO.**
 
-For the product spec — target user, core flow, screens, data sources, AI architecture, and out-of-scope — see [SPEC.md](./SPEC.md).
+Lucent scans a website's key pages, scores their technical SEO health and mobile speed with reproducible rules, and uses an AI assistant to explain what to fix — and why — in language a small-business owner can act on.
 
-## Commands
+**[Live demo → lucent-audit.vercel.app](https://lucent-audit.vercel.app)**
+
+[![CI](https://github.com/Latrell26/Lucent/actions/workflows/ci.yml/badge.svg)](https://github.com/Latrell26/Lucent/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-black.svg)](./LICENSE)
+
+## Screenshots
+
+| Home | Results dashboard |
+|---|---|
+| ![Lucent home page](./docs/screenshots/home-desktop.png) | ![Audit results dashboard](./docs/screenshots/results-desktop.png) |
+| **AI summary and chat** | **Mobile (iPhone 15 / WebKit)** |
+| ![AI summary chat with a streamed answer](./docs/screenshots/ai-summary-desktop.png) | ![Mobile home page](./docs/screenshots/home-mobile.png) |
+
+## What it does
+
+1. **Discover** — submits a domain, reads `sitemap.xml` (then `robots.txt`, then the submitted URL), and picks up to 10 shallow pages.
+2. **Audit** — parses each page's static HTML with Cheerio for title tags, meta descriptions, heading structure, alt text, and canonical tags, then asks Google PageSpeed Insights for the mobile performance score and four lab metrics (FCP, LCP, TBT, CLS).
+3. **Score** — a deterministic rule-based engine turns those findings into a 0–100 score before any AI call. The dashboard renders immediately.
+4. **Explain** — a Gemini-powered assistant streams a plain-language summary, answers follow-up questions grounded in the audit, and can rank pages with the `comparePages` tool (rendered as a chart, not a wall of text).
+
+The dashboard is honest about partial results: failed pages say why, missing speed data says "N/A" with a reason, and a total failure gets its own screen. No fabricated scores.
+
+For the product spec — target user, core flow, and non-goals — see [SPEC.md](./SPEC.md). The visual system is documented in [DESIGN.md](./DESIGN.md).
+
+## Quick start
+
+**Requirements:** Node.js **20.9+** (Next.js 16's minimum) and npm.
 
 ```bash
-npm run dev       # start dev server
-npm run build     # production build
-npm run lint      # lint
-npm test          # run tests
+git clone https://github.com/Latrell26/Lucent.git
+cd Lucent
+npm install
+cp .env.example .env.local        # Windows PowerShell: Copy-Item .env.example .env.local
+# add your API keys to .env.local
+npm run dev
 ```
 
-## Features
+Open [http://localhost:3000](http://localhost:3000), enter a public domain, and run an audit.
 
-- URL-based SEO audit
-- Technical SEO checks (meta tags, headings, alt text, canonical tags, robots.txt, sitemap)
-- Page speed scoring via Google PageSpeed Insights
-- Overall SEO score (0–100)
-- Visual dashboard (score cards, charts, pass/fail breakdown)
-- AI-generated summary and fix recommendations
-- Streaming AI chat assistant — token-by-token summaries plus follow-up Q&A
-- `comparePages` AI tool — the assistant ranks audited pages by any SEO metric (rendered as a bar chart, not text)
+### Environment variables
 
-## AI Tools
+| Variable | Required | Used by | Where to get it |
+|---|---|---|---|
+| `GEMINI_API_KEY` | Yes, for AI summary/chat | `app/api/chat/route.ts`, `lib/ai/chat-config.ts` | [Google AI Studio](https://aistudio.google.com/app/apikey) — free tier. Without it the rest of the audit still works; the chat shows a designed error. |
+| `GOOGLE_PAGESPEED_API_KEY` | Yes, for speed scores | `lib/psi.ts` | [Google Cloud Console](https://console.cloud.google.com/) → enable **PageSpeed Insights API** → create an API key. Without it, technical checks still run and speed reports why it is missing. |
+| `PSI_BASE_URL` | No | `lib/psi.ts` | Override for tests or a mock. Defaults to the official PageSpeed Insights v5 endpoint; a typo is normalized defensively. |
+
+`.env.local` is gitignored. Never commit keys. On Vercel, add the same variables under **Project → Settings → Environment Variables** for the Production environment, then redeploy.
+
+### Commands
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Next.js dev server with hot reload |
+| `npm run build` | Production build (also runs TypeScript) |
+| `npm run lint` | ESLint |
+| `npm test` | Vitest unit/component tests |
+| `npm run test:e2e` | Playwright end-to-end test (starts the dev server; mocks `/api/audit`) |
+| `npm run verify:browsers` | Cross-browser smoke pass over the deployed URL (Chromium, Firefox, WebKit, iPhone 15 WebKit). Needs `npx playwright install firefox webkit` once. |
+
+## How it works
+
+```text
+Browser
+  /                        URL form + illustrative preview
+  /audit/loading           POST /api/audit, then store the result in sessionStorage
+  /results                 dashboard: score, checks, speed, priority fixes
+  /results/ai-summary      streaming assistant + recommendations
+        │
+        ▼
+Next.js route handlers
+  POST /api/audit   rate limit → SSRF/DNS checks → discovery → Cheerio + PSI
+                    → deterministic scoring → JSON (no persistence)
+  POST /api/chat    rate limit → body cap → validate audit payload
+                    → streamText(Gemini) + comparePages server tool
+        │
+        ▼
+External services: Google PageSpeed Insights API, Gemini API
+```
+
+There is no database. The audit result travels from the audit route to the dashboard through `sessionStorage` (`lib/audit-storage.ts`), then back to the chat route in the request body. Refreshing or sharing a URL does not resurrect an old audit — that is a deliberate scope decision, not an oversight.
+
+### Module map
+
+| File | Responsibility |
+|---|---|
+| `app/api/audit/route.ts` | The audit pipeline: validation, discovery, batching, time budget, scoring |
+| `app/api/chat/route.ts` | Streaming chat endpoint; rate/body limits; audit validation |
+| `lib/scrape.ts` | Cheerio HTML parsing and the five technical checks |
+| `lib/psi.ts` | PageSpeed Insights client: metrics, timeouts, retries, failure reasons |
+| `lib/security.ts` | SSRF/DNS guards, redirect-safe fetch, byte caps, rate limiter, client IP |
+| `lib/audit-types.ts` | Shared types and score/status tone helpers |
+| `lib/audit-storage.ts` | API response → dashboard model mapping + `sessionStorage` bridge |
+| `lib/audit-validation.ts` | Structural guard for chat payloads (returns 400, never 500) |
+| `lib/ai/chat-config.ts` | Gemini provider, model id, system prompt |
+| `lib/ai/compare-pages.tool.ts` | `comparePages` tool: schema, ranking rules, error contract |
+| `components/*` | Dashboard, charts, chat, forms, error states |
+| `lib/zod-config.ts` | Disables Zod's eval probe (strict CSP, quiet Firefox console) |
+| `scripts/cross-browser-check.mjs` | Cross-browser smoke pass over the deployed URL |
+
+## What it checks and how scoring works
+
+| Check | Pass | Partial | Fail |
+|---|---|---|---|
+| Title tag | Present, sensible length | Present but too short/long or duplicated | Missing |
+| Meta description | Present, sensible length | Present but too short/long | Missing |
+| Heading structure | Exactly one `h1`, logical order | Multiple `h1`s or skipped levels | No headings |
+| Alt text | All images described | Some images missing alt text | All missing (or no images treated as N/A) |
+| Canonical tag | Present and self-referencing | Present but points elsewhere | Missing |
+
+**Per-page score:** the PageSpeed performance score when available; otherwise the page's own check pass rate × 100. **Site-wide score:** 60% average PageSpeed score + 40% check pass rate. If PageSpeed fails, the check rate alone is used; if every page fails, the score is `-1` and the dashboard shows the total-failure state. The formulas live in `app/api/audit/route.ts` and are covered by unit tests — the AI never computes or changes a score.
+
+## AI assistant and the `comparePages` tool
+
+- **Model:** `gemini-2.5-flash` on the free tier, via the Vercel AI SDK. The provider, model id, and system prompt live in `lib/ai/chat-config.ts` so a provider swap is a one-file change.
+- **Grounding:** the audit JSON is sent with each chat request and injected into the system prompt. The assistant is told to stay inside the audit and to explain issues in plain language.
+- **Streaming:** `streamText` → `toUIMessageStream` → `createUIMessageStreamResponse`; the client renders tokens as they arrive and can cancel the request.
+- **Cost/size guard:** 30 chat requests per minute per IP, 50 messages per conversation, 512 KB request cap, and at most 3 model steps per turn.
+- **Errors:** provider quota/key errors are mapped to friendly copy (`friendlyError`), never leaked to the client.
 
 ### `comparePages`
 
 Server-side tool the assistant calls for page-comparison questions
-(“which page has the worst heading structure?”). Defined in
+("which page has the worst heading structure?"). Defined in
 [`lib/ai/compare-pages.tool.ts`](./lib/ai/compare-pages.tool.ts), wired into
 [`app/api/chat/route.ts`](./app/api/chat/route.ts).
 
@@ -60,70 +158,103 @@ Server-side tool the assistant calls for page-comparison questions
   on the audit payload) — no re-scraping, no external calls.
 
 **Error contract:** `execute` throws when there is nothing to rank (no
-per-page data, e.g. an audit stored before this field existed, or no
-successful pages). The SDK surfaces that as the tool part's `output-error`
-state, rendered in the chat as a designed retry card — never a crash.
+per-page data, or no successful pages). The SDK surfaces that as the tool
+part's `output-error` state, rendered in the chat as a designed retry card —
+never a crash.
 
 **Rendered states** (see `ComparePagesToolView` in
 [`components/chat.tsx`](./components/chat.tsx)):
 
 | Tool part state | What the user sees |
 |---|---|
-| `input-streaming` | “Checking pages…” pulse — the model is deciding on arguments |
-| `input-available` | Chip naming the chosen metric (“Comparing pages by …”) |
-| `output-available` | Real component: [`PageComparisonChart`](./components/page-comparison-chart.tsx) (Recharts horizontal bars + best/worst captions) |
-| `output-error` | Designed error card with the failure reason and a “Try again” button that re-sends the question |
+| `input-streaming` | "Checking pages…" pulse — the model is deciding on arguments |
+| `input-available` | Chip naming the chosen metric ("Comparing pages by …") |
+| `output-available` | [`PageComparisonChart`](./components/page-comparison-chart.tsx) (Recharts horizontal bars + best/worst captions) |
+| `output-error` | Designed error card with the failure reason and a "Try again" button |
 
-**Planned:**
-- Historical audit tracking with score trends (requires a persistence layer — see Out of Scope)
-- Side-by-side competitor comparison
-- AI keyword/content gap suggestions
-- Exportable PDF reports
+## Production behavior and hardening
 
-## Out of Scope
+The live deployment is on Vercel Fluid compute (`vercel.json`). The audit route has `maxDuration: 300` and an internal ~290 s budget with an absolute stop at ~294 s; the chat route has `maxDuration: 60`.
 
-Deferred features and technical non-goals — see [SPEC.md](./SPEC.md).
+- **Page cap:** 10 pages per audit, discovered by depth and capped again after prioritization.
+- **Time-budget degradation:** PageSpeed timeouts shrink as the budget runs down. If time runs out, remaining pages still get their technical checks and report "checks-only" with a reason instead of the whole run dying. A page only fails if it cannot be scraped at all.
+- **Rate limits:** 5 audits/min and 30 chat requests/min per client IP. The limiter is in-memory and therefore per serverless instance — a best-effort guard against casual abuse, not a distributed quota. A shared store (Upstash/Redis) is the upgrade path.
+- **Request caps:** 64 KB for `/api/audit`, 512 KB for `/api/chat`, 2 MB per scraped page. Oversized bodies get `413`.
+- **SSRF protection:** every URL — including each redirect hop — is resolved and rejected if it points at loopback, link-local, private, CGNAT, multicast, or reserved ranges. Scrapes are limited by bytes and time.
+- **Client IP:** `x-real-ip` (set by Vercel) wins; otherwise the last `X-Forwarded-For` hop is used, so a spoofed first hop cannot bypass the limiter.
+- **Chat payload validation:** the audit object is structurally validated before it reaches the system prompt (`400` on malformed data, not `500`).
+- **Security headers:** CSP, HSTS, `X-Frame-Options: DENY`, `nosniff`, strict referrer policy, and a restrictive permissions policy (`next.config.ts`).
+- **Dev-only routes:** `/health` and `/api/health` return 404 in production.
 
-## Tech Stack
+Cross-browser pass on the production URL: **Chromium, Firefox, WebKit (Safari engine), and iPhone 15 WebKit** — home, results dashboard, AI summary, mobile navigation, and no horizontal overflow. Safari was verified through WebKit rather than a physical Apple device; that limitation is stated here on purpose.
 
-| Layer | Tool |
+## Testing and accessibility
+
+- **Unit/component:** 46 tests across 9 Vitest files — security guards, body caps, audit validation, scraping, the tool's ranking rules, charts, chat states, and the audit form.
+- **End-to-end:** Playwright drives the home → audit → results → AI summary flow with a mocked audit API (`e2e/audit-flow.spec.ts`).
+- **CI:** GitHub Actions runs lint, build, unit tests, and E2E on every push to `main`.
+- **Accessibility and performance:** Lighthouse mobile scores and the keyboard/chat accessibility pass are recorded in [AUDIT.md](./AUDIT.md); the visual rules are in [DESIGN.md](./DESIGN.md). All audited routes score 100 for accessibility.
+
+## Decisions and trade-offs
+
+| Decision | Why | Cost |
+|---|---|---|
+| **Code scores, AI explains** | Scores must be reproducible and instant; an LLM must never invent a number | AI cannot adjust a score, even when it disagrees |
+| **No database** | The MVP is a single-session tool; avoiding persistence removes accounts, schema, and privacy surface | No history, sharing, or trends; refresh starts over |
+| **Gemini free tier + one-file model swap** | Zero cost for a capstone, and free-tier quotas are predictable | Strict rate limits; provider outages surface as designed errors |
+| **Bounded 10-page audit** | PageSpeed lab runs are slow and cost quota; a bounded run always finishes | Not a full-site crawler; deep pages may be missed |
+| **Static HTML only (Cheerio)** | Fast, deterministic, no browser farm | Client-rendered content can look "missing" to the checks; PSI still measures it |
+| **In-memory rate limiter** | No extra infrastructure or account for the MVP | Per-instance, not a global quota |
+| **Single-page UI on top of a multi-page API** | The final flow was scoped to one submitted URL for clarity | The API still supports 10 pages and manual URLs |
+| **Zod JIT-less mode** | Strict CSP + Firefox prints a console error for Zod's eval probe | Slightly slower schema parsing on a one-field schema |
+
+## How AI built this
+
+This project was built during a FlyRank AI internship with **AI as the primary implementer** and a human directing, reviewing, and shipping. Being specific is more useful than a vague "AI-assisted" badge:
+
+**Tooling**
+- **OpenCode** (terminal coding agent) was the main harness. `opencode.jsonc` pins **DeepSeek V4.1 Flash Free** with a custom `medium` reasoning variant, and defines `frontend` and `backend` subagents for UI and API work.
+- Installed skills from `addyosmani/agent-skills` were used for **test-driven development**, **accessibility engineering**, **security hardening**, **code review**, and **shipping/launch checklists**. The `.github/agents` and `.github/skills` folders contain the Impeccable design-review agents and hook used for the visual system.
+- Playwright, Lighthouse, and the live deployment were used as the feedback loop: the agent wrote code, then ran the app and the tests rather than guessing.
+
+**What the AI wrote**
+- The Next.js scaffold, API routes, Cheerio checks, PageSpeed client, Gemini streaming chat, `comparePages` tool, dashboard components, error states, tests, and most of the documentation — including `SPEC.md`, `DESIGN.md`, and `AUDIT.md`.
+- Most of the hardening in this final phase: the chat payload guard, body caps, IP resolution, the Zod CSP fix, and the regression tests that lock them in.
+
+**What the human did**
+- Set scope and made the cuts: multi-page status tracking, the 3D visualization, and persistence were deliberately removed or deferred.
+- Created the Vercel project, set environment variables, managed the API keys, and did the final deploy/QA.
+- Reviewed output and pushed back when the AI over-built or drifted from the plan; the "What AI got wrong" list below is the honest residue of that.
+
+**What the AI got wrong (and what fixed it)**
+- A duplicate `export default` in the health page slipped through and broke the build; caught by running `npm run build`, fixed, tested.
+- The chat route originally trusted any object with the right top-level fields. A malformed payload crashed `status.toUpperCase()` into a **500**; now a structural validator returns **400** and has unit tests.
+- The rate limiter trusted the first `X-Forwarded-For` entry, which a client can spoof. It now trusts Vercel's `x-real-ip` (falling back to the last hop).
+- Zod's `new Function("")` feature probe produced a Firefox CSP console error on every route; JIT-less mode removes it without weakening the CSP.
+- Early UI passes needed human correction on hierarchy, contrast, and mobile behavior — the design system in `DESIGN.md` is the result of that review loop, not a one-shot generation.
+
+If you are reviewing this as an internship artifact: the interesting part is not that an LLM can write a Next.js app. It is that the project has a **deterministic core**, **explicit failure states**, **tests around the risky paths**, and a **deployed URL** — the things that make AI-written code reviewable.
+
+## Limitations
+
+- The rate limiter is per serverless instance (see above).
+- Static HTML only; JavaScript-rendered content may be missed by the technical checks.
+- PageSpeed and Gemini free-tier quotas can fail independently; both degrade to designed states rather than crashing.
+- No persistence, accounts, audit history, or export.
+- Safari coverage is WebKit-based, not a physical Apple device.
+- The UI audits the submitted URL; the API supports up to 10 discovered pages, but the final flow intentionally presents one page.
+
+## Troubleshooting
+
+| Symptom | Likely cause / fix |
 |---|---|
-| Frontend | React / Next.js (App Router) + Tailwind CSS |
-| Charts | Recharts |
-| Backend | Next.js API routes |
-| SEO data | Google PageSpeed Insights API + Cheerio (HTML scraping) |
-| AI layer | Gemini API (free tier) via Vercel AI SDK |
-| Database | None (MVP) — audits are ephemeral |
-| Hosting | Vercel |
+| "The Gemini API key isn't configured" | `GEMINI_API_KEY` missing from `.env.local`; restart `npm run dev` after adding it |
+| Speed shows "N/A" with a reason | `GOOGLE_PAGESPEED_API_KEY` missing/invalid, quota exhausted, or the audit hit its time budget. Technical checks still ran |
+| `429` from `/api/audit` or `/api/chat` | Per-IP rate limit; wait a minute |
+| Audit rejects `localhost` or a private URL | Intentional SSRF protection; audit a public site |
+| PageSpeed 404 | A malformed `PSI_BASE_URL`; unset it or use the default endpoint |
+| AI answer is slow | Free-tier Gemini latency; the stream starts as soon as the provider responds |
 
-## Deployment notes
+## Status and roadmap
 
-The audit route runs on Vercel Fluid compute (`vercel.json`:
-`"fluid": true`, `maxDuration: 300`), so the Hobby ceiling is 300s and
-a full 10-page run with PageSpeed per page fits. The route budgets ~290s
-with an absolute stop at ~294s: the PageSpeed timeout is a rolling
-per-batch cap (up to 120s per page early in the run, squeezed toward 8s
-as the budget shrinks) with one backoff retry for fast failures while
-time is plentiful, the submitted URL is audited first, and if the
-budget ever runs out the remainder still reports checks-only (speed
-`N/A` + reason) — a page is only marked failed when it can't even be
-scraped, with the actual cause recorded per page.
-
-## Getting Started
-
-```bash
-git clone <repo-url>
-cd abc
-npm install
-cp .env.example .env.local
-# add your API keys
-npm run dev
-```
-
-## Status
-
-In development — capstone project, FlyRank AI internship.
-
-## License
-
-MIT
+Live and feature-complete for the internship scope. Deferred work (user accounts, audit history with Supabase, full-site crawling, competitor comparison, PDF export, shared rate limiting) is tracked in [SPEC.md](./SPEC.md). The repo is MIT licensed.

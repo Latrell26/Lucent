@@ -1,8 +1,8 @@
 # Demo walkthrough — `comparePages` tool call end to end
 
-> **Preview URL:** `https://abc-latrell26s-projects.vercel.app`
+> **Live URL:** `https://lucent-audit.vercel.app`
 > (stable production alias — always serves the latest `main` build.
-> Per-deployment URLs like `abc-ijypu0cd1-….vercel.app` are frozen
+> Per-deployment URLs like `lucent-abc123-….vercel.app` are frozen
 > snapshots and go stale after the next push.)
 >
 > **Tool definition file:** [`lib/ai/compare-pages.tool.ts`](../lib/ai/compare-pages.tool.ts)
