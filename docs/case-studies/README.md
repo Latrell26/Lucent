@@ -24,8 +24,9 @@ each, no exceptions.
 **The rule:** if beat 3 has no number and no link, the case is not finished.
 
 **The reminder:** import [`../reminders/next-case.ics`](../reminders/next-case.ics)
-— first Monday of every month, 10:00, 30 minutes. Keep the imported calendar
-event; the file alone is not evidence that the reminder exists.
+— first Monday of every month, 10:00, 30 minutes, with a 15-minute alert.
+Proof it is actually in the calendar, not just in the repo:
+[`reminder-imported.png`](../reminders/reminder-imported.png).
 
 ## Next up
 
