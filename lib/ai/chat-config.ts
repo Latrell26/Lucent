@@ -1,5 +1,5 @@
 import { createGoogle } from "@ai-sdk/google";
-import type { AuditResult } from "@/lib/audit-types";
+import type { AuditChatContext } from "@/lib/audit-validation";
 
 /**
  * Central AI configuration for the audit chat.
@@ -33,7 +33,7 @@ const provider = createGoogle({ apiKey: process.env.GEMINI_API_KEY });
 
 export const model = provider(MODEL_ID);
 
-function checksBlock(audit: AuditResult): string {
+function checksBlock(audit: AuditChatContext): string {
   return audit.checks
     .map(
       (check) =>
@@ -43,7 +43,7 @@ function checksBlock(audit: AuditResult): string {
     .join("\n");
 }
 
-function speedBlock(audit: AuditResult): string {
+function speedBlock(audit: AuditChatContext): string {
   return audit.psiMetrics
     .map((metric) => `- ${metric.label}: ${metric.value} (score ${metric.score}/100)`)
     .join("\n");
@@ -55,7 +55,7 @@ function speedBlock(audit: AuditResult): string {
  * injected as structured context so follow-up questions stay grounded
  * in the real findings.
  */
-export function buildSystemPrompt(audit: AuditResult): string {
+export function buildSystemPrompt(audit: AuditChatContext): string {
   return [
     "You are the AI assistant for an SEO audit dashboard. Your audience is a",
     "small-business owner or non-technical site owner who does not know SEO",

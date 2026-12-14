@@ -158,7 +158,7 @@ export async function safeFetch(
  * `content-length` or streamed chunks exceed the limit (DoS guard).
  */
 export async function readTextWithLimit(
-  res: Response,
+  res: Pick<Response, "headers" | "body" | "text">,
   maxBytes = 2 * 1024 * 1024
 ): Promise<string> {
   const declaredLength = Number(res.headers.get("content-length"));
@@ -206,12 +206,68 @@ interface RateBucket {
 const rateBuckets = new Map<string, RateBucket>();
 
 export function getClientIp(req: Request): string {
+  // Vercel sets `x-real-ip` to the connecting client and it cannot be
+  // spoofed by the request. `x-forwarded-for` is a client-supplied list
+  // the platform appends to, so the *first* entry is attacker-controlled;
+  // the last hop is the safe fallback when x-real-ip is absent.
+  const realIp = req.headers.get("x-real-ip")?.trim();
+  if (realIp) return realIp;
+
   const forwarded = req.headers.get("x-forwarded-for");
   if (forwarded) {
-    const first = forwarded.split(",")[0]?.trim();
-    if (first) return first;
+    const hops = forwarded
+      .split(",")
+      .map((hop) => hop.trim())
+      .filter((hop) => hop.length > 0);
+    const lastHop = hops[hops.length - 1];
+    if (lastHop) return lastHop;
   }
-  return req.headers.get("x-real-ip")?.trim() || "unknown";
+
+  return "unknown";
+}
+
+/** Chat payloads carry the full audit plus conversation history. */
+export const MAX_CHAT_BODY_BYTES = 512 * 1024;
+
+/** Audit payloads are a domain and up to ten URLs — small on purpose. */
+export const MAX_AUDIT_BODY_BYTES = 64 * 1024;
+
+/** Thrown by `readJsonWithLimit` so routes can answer 413, not 500. */
+export class RequestBodyTooLargeError extends Error {
+  readonly maxBytes: number;
+
+  constructor(maxBytes: number) {
+    super(`Request body exceeds ${maxBytes} bytes.`);
+    this.name = "RequestBodyTooLargeError";
+    this.maxBytes = maxBytes;
+  }
+}
+
+/**
+ * Reads and parses a JSON request body with a hard byte cap. Checks the
+ * declared `content-length` first, then streams through
+ * `readTextWithLimit` so a chunked body cannot bypass the limit.
+ */
+export async function readJsonWithLimit(
+  req: Request,
+  maxBytes: number
+): Promise<unknown> {
+  const declaredLength = Number(req.headers.get("content-length"));
+  if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
+    throw new RequestBodyTooLargeError(maxBytes);
+  }
+
+  let text: string;
+  try {
+    text = await readTextWithLimit(req, maxBytes);
+  } catch (error) {
+    if (error instanceof Error && error.message === "Response too large.") {
+      throw new RequestBodyTooLargeError(maxBytes);
+    }
+    throw error;
+  }
+
+  return JSON.parse(text);
 }
 
 /**

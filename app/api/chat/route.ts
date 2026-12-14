@@ -8,8 +8,14 @@ import {
 } from "ai";
 import { buildSystemPrompt, model } from "@/lib/ai/chat-config";
 import { createComparePagesTool } from "@/lib/ai/compare-pages.tool";
-import type { AuditResult } from "@/lib/audit-types";
-import { checkRateLimit, getClientIp } from "@/lib/security";
+import { isAuditChatContext } from "@/lib/audit-validation";
+import {
+  MAX_CHAT_BODY_BYTES,
+  RequestBodyTooLargeError,
+  checkRateLimit,
+  getClientIp,
+  readJsonWithLimit,
+} from "@/lib/security";
 
 /**
  * Streaming chat endpoint for the audit AI assistant.
@@ -37,18 +43,6 @@ function friendlyError(error: unknown): string {
   return "The AI service had a problem. Please try again.";
 }
 
-function isAuditResult(value: unknown): value is AuditResult {
-  if (typeof value !== "object" || value === null) return false;
-  const audit = value as Record<string, unknown>;
-  return (
-    typeof audit.url === "string" &&
-    typeof audit.overallScore === "number" &&
-    typeof audit.pageSpeedScore === "number" &&
-    Array.isArray(audit.checks) &&
-    Array.isArray(audit.psiMetrics)
-  );
-}
-
 export async function POST(req: Request) {
   const ip = getClientIp(req);
   const rate = checkRateLimit(`chat:${ip}`, 30, 60_000);
@@ -61,8 +55,14 @@ export async function POST(req: Request) {
 
   let parsedBody: unknown;
   try {
-    parsedBody = await req.json();
-  } catch {
+    parsedBody = await readJsonWithLimit(req, MAX_CHAT_BODY_BYTES);
+  } catch (error) {
+    if (error instanceof RequestBodyTooLargeError) {
+      return Response.json(
+        { error: "Conversation payload is too large. Reset chat to continue." },
+        { status: 413 }
+      );
+    }
     return Response.json({ error: "Invalid JSON body." }, { status: 400 });
   }
 
@@ -87,7 +87,7 @@ export async function POST(req: Request) {
   // The chat is only mounted when a real audit exists (the AI summary
   // page hides it otherwise), so a missing audit is a client error —
   // never fall back to fabricated data.
-  const auditContext = isAuditResult(audit) ? audit : null;
+  const auditContext = isAuditChatContext(audit) ? audit : null;
   if (!auditContext) {
     return Response.json(
       { error: "No audit results found. Run an audit first." },

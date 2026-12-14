@@ -2,7 +2,16 @@ import { parse } from "tldts";
 import { fetchHTML, parseChecks } from "@/lib/scrape";
 import { getPageSpeed } from "@/lib/psi";
 import type { PageSpeedOptions, PsiResult } from "@/lib/psi";
-import { assertSafePublicUrl, checkRateLimit, getClientIp, readTextWithLimit, safeFetch } from "@/lib/security";
+import {
+  MAX_AUDIT_BODY_BYTES,
+  RequestBodyTooLargeError,
+  assertSafePublicUrl,
+  checkRateLimit,
+  getClientIp,
+  readJsonWithLimit,
+  readTextWithLimit,
+  safeFetch,
+} from "@/lib/security";
 
 const MAX_PAGES = 10;
 
@@ -311,11 +320,17 @@ export async function POST(req: Request) {
     };
     let parseError: Error | null = null;
     try {
-      const parsed = await req.json();
+      const parsed = await readJsonWithLimit(req, MAX_AUDIT_BODY_BYTES);
       if (parsed && typeof parsed === "object") {
         body = { ...body, ...parsed };
       }
     } catch (err) {
+      if (err instanceof RequestBodyTooLargeError) {
+        return Response.json(
+          { error: "Request body is too large. Submit a domain and up to 10 URLs." },
+          { status: 413 }
+        );
+      }
       parseError = err instanceof Error ? err : new Error("Invalid JSON body");
     }
     const { domain, manualUrls, psiKey } = body;
