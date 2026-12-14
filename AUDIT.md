@@ -75,6 +75,12 @@ Tested on mobile viewport (`390×844`) via Playwright keyboard navigation (`Tab`
 
 ## 4. Before / After Screenshots (Mobile 390×844)
 
+> Captured while the project was still titled "SEO Audit Dashboard"; it was
+> renamed **Lucent** before the production release. The images are kept as-is
+> because they are the evidence for the fixes above — the current UI is
+> shown in [README.md](README.md#screenshots) and
+> [`docs/screenshots/`](docs/screenshots/).
+
 ### Home (`/`)
 | Before | After |
 |---|---|
