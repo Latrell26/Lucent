@@ -1,5 +1,6 @@
 "use client";
 
+import "@/lib/zod-config";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";

@@ -1,14 +1,7 @@
 import { tool } from "ai";
 import { z } from "zod";
+import "@/lib/zod-config";
 import type { AuditPageSummary, CheckId } from "@/lib/audit-types";
-
-/**
- * Firefox surfaces Zod's `new Function("")` feature probe as a CSP
- * violation in the console even though the throw is swallowed. JIT-less
- * mode skips the probe; a one-field schema loses nothing measurable.
- * Must run before any schema is created.
- */
-z.config({ jitless: true });
 
 /**
  * `comparePages` — the MVP's single server-side AI tool (SPEC.md FE-07).
