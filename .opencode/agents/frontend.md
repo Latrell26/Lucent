@@ -1,7 +1,7 @@
 ---
 description: Builds and reviews React/Next.js frontend code, Tailwind UI, and Recharts dashboards.
 mode: primary
-model: opencode/big-pickle
+model: opencode/deepseek-v4.1-flash-free#medium
 permission:
   edit: allow
   bash: allow

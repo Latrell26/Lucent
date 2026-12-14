@@ -1,7 +1,7 @@
 ---
 description: Builds and reviews Next.js API routes, Cheerio scraping, PageSpeed integration, and the Gemini AI chat layer.
 mode: primary
-model: opencode/big-pickle
+model: opencode/deepseek-v4.1-flash-free#medium
 permission:
   edit: allow
   bash: allow
