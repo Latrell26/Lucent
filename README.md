@@ -210,28 +210,30 @@ Cross-browser pass on the production URL: **Chromium, Firefox, WebKit (Safari en
 
 ## How AI built this
 
-This project was built during a FlyRank AI internship with **AI as the primary implementer** and a human directing, reviewing, and shipping. Being specific is more useful than a vague "AI-assisted" badge:
+This project was built during a FlyRank AI internship with **AI as the primary implementer** and a human setting scope, reviewing, and shipping. Where a claim can be anchored to a commit or a doc in this repo, it is — check it rather than trust the summary.
 
 **Tooling**
-- **OpenCode** (terminal coding agent) was the main harness. `opencode.jsonc` pins **DeepSeek V4.1 Flash Free** with a custom `medium` reasoning variant, and defines `frontend` and `backend` subagents for UI and API work.
-- Installed skills from `addyosmani/agent-skills` were used for **test-driven development**, **accessibility engineering**, **security hardening**, **code review**, and **shipping/launch checklists**. The `.github/agents` and `.github/skills` folders contain the Impeccable design-review agents and hook used for the visual system.
-- Playwright, Lighthouse, and the live deployment were used as the feedback loop: the agent wrote code, then ran the app and the tests rather than guessing.
+- **OpenCode** (terminal coding agent) was the main harness. [`opencode.jsonc`](./opencode.jsonc) pins **DeepSeek V4.1 Flash Free** with a custom `medium` reasoning variant and defines `frontend` and `backend` subagents with narrow briefs, so UI and API work did not fight over one context.
+- Skills used during the build included **test-driven development**, **accessibility auditing**, **security hardening**, **code review**, and a **launch checklist**. The `.github/agents` and `.github/skills` folders hold the Impeccable design-review agents and hook used for the visual system.
+- The feedback loop was the running app, not the model's opinion: Playwright, Lighthouse, real requests against the deployed URL, and the test suite. Every "verified" claim in this README came from executing something.
 
 **What the AI wrote**
-- The Next.js scaffold, API routes, Cheerio checks, PageSpeed client, Gemini streaming chat, `comparePages` tool, dashboard components, error states, tests, and most of the documentation — including `SPEC.md`, `DESIGN.md`, and `AUDIT.md`.
-- Most of the hardening in this final phase: the chat payload guard, body caps, IP resolution, the Zod CSP fix, and the regression tests that lock them in.
+- The Next.js scaffold, both API routes, the Cheerio checks, the PageSpeed client, the Gemini streaming chat, `comparePages`, the dashboard components, the error states, the tests, and most of the docs — including `SPEC.md`, `DESIGN.md`, and `AUDIT.md`.
+- Most of the final hardening pass: chat payload validation, body caps, IP resolution, the Zod CSP fix, and the regression tests that lock them in.
 
 **What the human did**
-- Set scope and made the cuts: multi-page status tracking, the 3D visualization, and persistence were deliberately removed or deferred.
-- Created the Vercel project, set environment variables, managed the API keys, and did the final deploy/QA.
-- Reviewed output and pushed back when the AI over-built or drifted from the plan; the "What AI got wrong" list below is the honest residue of that.
+- Set scope and made the cuts: multi-page status tracking, the 3D visualization, and persistence were removed or deferred (see "Out of Scope" in `SPEC.md`). Scope calls are what an agent is worst at.
+- Owned the accounts and the risk: the Vercel project, the API keys, and the decision to ship. In the final phase the agent ran the deploys and QA steps the human approved.
+- Reviewed output and pushed back when the work over-built or drifted. The design system in `DESIGN.md` and the accessibility fixes in `AUDIT.md` §2 came out of that review loop, not a one-shot generation.
 
-**What the AI got wrong (and what fixed it)**
-- A duplicate `export default` in the health page slipped through and broke the build; caught by running `npm run build`, fixed, tested.
-- The chat route originally trusted any object with the right top-level fields. A malformed payload crashed `status.toUpperCase()` into a **500**; now a structural validator returns **400** and has unit tests.
-- The rate limiter trusted the first `X-Forwarded-For` entry, which a client can spoof. It now trusts Vercel's `x-real-ip` (falling back to the last hop).
-- Zod's `new Function("")` feature probe produced a Firefox CSP console error on every route; JIT-less mode removes it without weakening the CSP.
-- Early UI passes needed human correction on hierarchy, contrast, and mobile behavior — the design system in `DESIGN.md` is the result of that review loop, not a one-shot generation.
+**What the AI got wrong (and what caught it)**
+- A duplicate `export default` in the health page broke the build (`7f68e56`); `npm run build` caught it, not review.
+- `/api/chat` trusted any object with the right top-level keys. A payload whose checks lacked `status` crashed `status.toUpperCase()` into a **500**. Found by posting a realistic payload to the deployed route; fixed with a structural validator that returns **400**, plus unit tests (`5248acc`).
+- The rate limiter trusted the first `X-Forwarded-For` entry, which a client controls. Same commit: prefer Vercel's `x-real-ip`, otherwise the last hop.
+- Zod's feature probe calls `new Function("")` inside a `try/catch`. Firefox still logged a CSP violation on every route (`1e8e6c8`). Only the cross-browser pass found it — Chromium was clean.
+- The first accessibility pass put white text on `#059669` at **3.77:1**, below WCAG AA. Fixed in `52a28e3` and recorded in `AUDIT.md` §2A.
+
+The pattern: the agent was reliable at producing volume and unreliable at noticing when a shortcut was a bug. Tests, a real deployment, and a second browser engine are what turned that into working code.
 
 If you are reviewing this as an internship artifact: the interesting part is not that an LLM can write a Next.js app. It is that the project has a **deterministic core**, **explicit failure states**, **tests around the risky paths**, and a **deployed URL** — the things that make AI-written code reviewable.
 

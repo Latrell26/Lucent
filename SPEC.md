@@ -1,6 +1,17 @@
-# SEO Audit Dashboard — Product Spec
+# Lucent — Product Spec
 
 An AI-powered tool that crawls a small set of pages on a site, audits their SEO health, and explains the results in plain language.
+
+> **Implementation status (final).** This document is the planning artifact and
+> is kept as written. The shipped app keeps the multi-page API but presents a
+> single-page flow across four routes: `/` (input), `/audit/loading` (progress),
+> `/results` (dashboard), `/results/ai-summary` (streaming chat). There is no
+> `/dashboard/audits/[id]` route and no per-page detail route — per-page
+> comparison lives in the `comparePages` chart and the pages table. Rate
+> limiting shipped as 5 audits/minute and 30 chat requests/minute per IP, with
+> request-body caps and SSRF/DNS validation on every URL including redirect
+> hops. Where this spec and the build disagree, [README.md](./README.md)
+> is the source of truth.
 
 ## Problem
 
@@ -115,6 +126,5 @@ Features and hardening intended for a full version of the product, beyond the ca
 - Caching layer (Vercel KV or similar) for repeated audits of the same domain within a time window.
 - Application-level rate limiting tied to user accounts, in addition to the platform-level protection — more consequential on a free-tier Gemini key than a paid one, since free-tier quota is shared across all users of the deployed app and easier to exhaust.
 - Headless-browser rendering fallback (e.g. Puppeteer/Playwright) to capture client-rendered (CSR) content that Cheerio cannot see.
-- URL validation and allowlisting on the audit endpoint to prevent the server from being used to reach internal or private network addresses when fetching a user-submitted domain.
 - Error handling for malformed HTML or non-HTML responses returned by any target URL.
 - True background job processing (e.g. a queue) so large multi-page runs aren't bound by a single serverless function's time limit.

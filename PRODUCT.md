@@ -12,15 +12,15 @@ Small-business owners and non-technical site owners who want to understand—in 
 
 ## Product Purpose
 
-An AI-powered multi-page SEO audit dashboard (`SEO Audit Dashboard`) that discovers up to 10 pages on a submitted domain (or accepts up to 10 manually entered same-domain URLs), audits each page deterministically for technical SEO health and page speed, and pairs the visual breakdown with a streaming plain-language AI summary and interactive Q&A.
+An AI-powered multi-page SEO audit dashboard (`Lucent`) that discovers up to 10 pages on a submitted domain (or accepts up to 10 manually entered same-domain URLs), audits each page deterministically for technical SEO health and page speed, and pairs the visual breakdown with a streaming plain-language AI summary and interactive Q&A.
 
 ## Positioning
 
-Unlike conventional SEO tools that dump raw pass/fail tables and technical jargon one URL at a time, SEO Audit Dashboard aggregates findings across a site's key pages, computes a reproducible rule-based 0–100 score immediately, and streams plain-language explanations and site-wide prioritization alongside a structured `comparePages` tool for follow-up comparisons.
+Unlike conventional SEO tools that dump raw pass/fail tables and technical jargon one URL at a time, Lucent aggregates findings across a site's key pages, computes a reproducible rule-based 0–100 score immediately, and streams plain-language explanations and site-wide prioritization alongside a structured `comparePages` tool for follow-up comparisons.
 
 ## Operating Context
 
-- **Core flow:** Home (`/`) domain or manual-URL submission → Audit flow (`/dashboard/audits/[id]`) with Loading, Dashboard/overview + streaming AI summary chat, Total-failure, and Error states → Per-page detail (`/dashboard/audits/[id]/pages/[pageId]`).
+- **Core flow:** Home (`/`) domain or manual-URL submission; audit progress (`/audit/loading`); dashboard (`/results`) with the streaming AI summary chat; AI chat (`/results/ai-summary`). Per-page comparison lives in the `comparePages` chart and the pages table rather than a separate detail route.
 - **Discovery & checks:** Discovers up to 10 shallower URLs via `sitemap.xml` → `robots.txt` `Sitemap:` directive → single-page fallback (with manual URL override capped at 10 same-registrable-domain URLs). Audits title tags, meta descriptions, heading structure, alt text, canonical tags, site-level `robots.txt`/`sitemap.xml` presence, and Google PageSpeed Insights scores.
 - **Session model:** Ephemeral MVP with no database or user accounts; audit findings live in client-side memory for the active session and are sent with chat requests to ground the AI summary and `comparePages` tool.
 

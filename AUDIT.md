@@ -119,7 +119,7 @@ overflow, and **zero console errors or page exceptions**.
 
 | Engine | Version | Home | Results | AI summary | Mobile nav | Console |
 |---|---|---|---|---|---|---|
-| Chromium (Chrome/Edge) | 143 | ✅ | ✅ | ✅ | n/a | clean |
+| Chromium (Chrome/Edge) | 153 | ✅ | ✅ | ✅ | n/a | clean |
 | Firefox | 155 | ✅ | ✅ | ✅ | n/a | clean |
 | WebKit (Safari engine, desktop) | 26.6 | ✅ | ✅ | ✅ | n/a | clean |
 | WebKit + iPhone 15 profile | 26.6 | ✅ | ✅ | ✅ | ✅ | clean |
