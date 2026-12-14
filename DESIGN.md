@@ -45,7 +45,7 @@ Defined in `app/globals.css` (`@theme`, `:root`, `.dark`):
   - Segmented `tablist` indicators (`AuditPreview`, `TechnicalChecksSection`, `RecommendationsSection`) use `layoutId` spring (`stiffness: 420, damping: 34`) with `ArrowLeft`/`ArrowRight` keyboard navigation.
   - Progress bars use compositor-only `transform: scaleX(...)` (`origin-left`, `cubic-bezier(0.16, 1, 0.3, 1)`), never layout-driving `width`.
   - **Reduced motion:** Every `framer-motion` transition and Tailwind animation checks `useReducedMotion()` or `motion-safe:` / `motion-reduce:`.
-- **Control ergonomics:** Primary buttons and nav links maintain `min-h-[44px]` (`min-h-[36px]` for compact chips/tabs), `type="url"` + `inputMode="url"` on URL inputs, and clear `focus-visible` emerald rings.
+- **Control ergonomics:** Primary buttons and nav links maintain `min-h-[44px]` (`min-h-[36px]` for compact chips/tabs), `type="url"` + `inputMode="url"` on URL inputs, and clear `focus-visible` terracotta rings.
 
 ## 5. Accessibility Floor (WCAG 2.2 AA)
 

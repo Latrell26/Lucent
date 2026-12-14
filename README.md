@@ -257,6 +257,16 @@ If you are reviewing this as an internship artifact: the interesting part is not
 | PageSpeed 404 | A malformed `PSI_BASE_URL`; unset it or use the default endpoint |
 | AI answer is slow | Free-tier Gemini latency; the stream starts as soon as the provider responds |
 
+## Case studies
+
+Write-ups of shipped work live in [`docs/case-studies/`](./docs/case-studies/),
+one file per piece of work in three beats: problem, what I did, what came of
+it. The steps for adding the next one are in
+[`docs/case-studies/README.md`](./docs/case-studies/README.md); the next piece
+named there is the multi-page results view. The context pack that keeps the
+writing voice consistent is
+[`docs/case-studies/context-pack.md`](./docs/case-studies/context-pack.md).
+
 ## Status and roadmap
 
 Live and feature-complete for the internship scope. Deferred work (user accounts, audit history with Supabase, full-site crawling, competitor comparison, PDF export, shared rate limiting) is tracked in [SPEC.md](./SPEC.md). The repo is MIT licensed.

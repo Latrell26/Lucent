@@ -38,7 +38,7 @@
 
 ### A. Color Contrast (WCAG AA)
 - **Finding:** Light-mode `--color-primary` was `#059669` with `#ffffff` foreground text (`3.77:1` contrast ratio — below the `4.5:1` WCAG AA threshold for normal text on buttons like `Run audit`, `Send message`, and primary badges).
-- **Fix:** Updated `--color-primary` to `#047857` (`5.48:1` contrast with `#ffffff`) and `--color-primary-hover` to `#065f46` (`7.68:1`) in [app/globals.css](app/globals.css).
+- **Fix:** Updated `--color-primary` to `#047857` (`5.48:1` contrast with `#ffffff`) and `--color-primary-hover` to `#065f46` (`7.68:1`) in [app/globals.css](app/globals.css). The palette was later replaced by the Lucent terracotta identity (`#b83b1d`, which also clears AA against white — see [DESIGN.md](DESIGN.md)); this entry is kept as the record of the fix.
 
 ### B. Console Error / Missing App Icon
 - **Finding:** Lighthouse Best Practices flagged `errors-in-console` (`96/100`) due to a `404` request for `/favicon.ico`.
