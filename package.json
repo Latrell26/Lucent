@@ -1,5 +1,5 @@
 {
-  "name": "seo-audit-dashboard",
+  "name": "lucent",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -10,7 +10,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:ui": "vitest --ui",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "verify:browsers": "node scripts/cross-browser-check.mjs"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.45",
