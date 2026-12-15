@@ -60,7 +60,8 @@ Open [http://localhost:3000](http://localhost:3000), enter a public domain, and 
 | `npm run dev` | Next.js dev server with hot reload |
 | `npm run build` | Production build (also runs TypeScript) |
 | `npm run lint` | ESLint |
-| `npm test` | Vitest unit/component tests |
+| `npm test` | Vitest unit/component tests (56 tests, 13 files) |
+| `npm run test:coverage` | Same run with a v8 coverage table (components 69%) |
 | `npm run test:e2e` | Playwright end-to-end test (starts the dev server; mocks `/api/audit`) |
 | `npm run verify:browsers` | Cross-browser smoke pass over the deployed URL (Chromium, Firefox, WebKit, iPhone 15 WebKit). Needs `npx playwright install firefox webkit` once. |
 
@@ -123,6 +124,53 @@ There is no database. The audit result travels from the audit route to the dashb
 - **Streaming:** `streamText` → `toUIMessageStream` → `createUIMessageStreamResponse`; the client renders tokens as they arrive and can cancel the request.
 - **Cost/size guard:** 30 chat requests per minute per IP, 50 messages per conversation, 512 KB request cap, and at most 3 model steps per turn.
 - **Errors:** provider quota/key errors are mapped to friendly copy (`friendlyError`), never leaked to the client.
+
+### The system prompt and why it is shaped this way
+
+The prompt lives in `buildSystemPrompt()` in
+[`lib/ai/chat-config.ts`](./lib/ai/chat-config.ts). Core rules:
+
+```text
+You are the AI assistant for an SEO audit dashboard. Your audience is a
+small-business owner or non-technical site owner who does not know SEO
+jargon.
+
+Style rules:
+- Always use plain, friendly language and avoid jargon.
+- When you mention an issue, explain what it means AND what to do next.
+- Be honest and specific, and ground every answer in the audit data below.
+- If asked something outside the audit, say you can only discuss the audit.
+- Use short paragraphs and lists; never use markdown headers.
+```
+
+Then the actual audit is injected as structured text (`Site audited`,
+`Overall SEO score`, `Page speed score`, every check with its status and
+verdict, every speed metric), followed by:
+
+```text
+Write your summary as if explaining it to a friend: start with the big
+picture, call out the top issues, then list the most important fixes in
+order. Keep the summary under 250 words.
+```
+
+Why these choices:
+
+- **Plain language is a rule, not a hope.** The target user is a
+  small-business owner, so jargon is explicitly banned and every issue must
+  come with its meaning and a next step.
+- **Grounded in the real audit.** Numbers come from the deterministic score
+  engine; the model is only allowed to explain them, and it is told to stay
+  inside the audit. Scores never come from the model.
+- **Short and scannable.** Bullets over markdown headers, under 250 words for
+  the first summary — the dashboard already carries the detail.
+- **One tool, not five.** `comparePages` is the only tool because page
+  comparison is the one question the model cannot answer from a flat list
+  without arithmetic mistakes. Everything else is either already in the
+  prompt (site summary, individual checks) or out of scope. The tool takes
+  one `metric` field and returns a ranked list, so the model's job stays
+  "pick the metric, then explain the chart" rather than "write a crawler".
+- **One file to swap providers.** Provider, model id, and prompt live in
+  `lib/ai/chat-config.ts`; changing models is a one-file edit.
 
 ### `comparePages`
 
@@ -190,10 +238,12 @@ Cross-browser pass on the production URL: **Chromium, Firefox, WebKit (Safari en
 
 ## Testing and accessibility
 
-- **Unit/component:** 46 tests across 9 Vitest files — security guards, body caps, audit validation, scraping, the tool's ranking rules, charts, chat states, and the audit form.
+- **Unit/component:** 56 tests across 13 Vitest files — security guards, body caps, audit validation, scraping, the tool's ranking rules, charts, chat states, the audit form, navigation, and error views.
+- **Coverage:** `npm run test:coverage` puts `components/` at **69% statements** (target ≥ 50%); 13 of 14 components have direct tests. Summary saved in [`docs/audits/coverage-2026-12-16.txt`](./docs/audits/coverage-2026-12-16.txt).
 - **End-to-end:** Playwright drives the home → audit → results → AI summary flow with a mocked audit API (`e2e/audit-flow.spec.ts`).
 - **CI:** GitHub Actions runs lint, build, unit tests, and E2E on every push to `main`.
-- **Accessibility and performance:** Lighthouse mobile scores and the keyboard/chat accessibility pass are recorded in [AUDIT.md](./AUDIT.md); the visual rules are in [DESIGN.md](./DESIGN.md). All audited routes score 100 for accessibility.
+- **Accessibility and performance:** clean production Lighthouse run on `/` is **100 / 100 / 100 / 100**; WAVE shows **0 errors and 0 contrast errors** on `/`, `/audit/loading`, `/results`, and `/results/ai-summary`. Scores, evidence images, and the keyboard/chat accessibility pass are in [AUDIT.md](./AUDIT.md) (final evidence in §7); the visual rules are in [DESIGN.md](./DESIGN.md).
+- **Deployment:** the pre-deploy checklist, failure modes, rollback steps, and monitoring notes are in [DEPLOYMENT.md](./DEPLOYMENT.md). The end-of-internship write-up is in [REFLECTION.md](./REFLECTION.md).
 
 ## Decisions and trade-offs
 
@@ -270,3 +320,5 @@ writing voice consistent is
 ## Status and roadmap
 
 Live and feature-complete for the internship scope. Deferred work (user accounts, audit history with Supabase, full-site crawling, competitor comparison, PDF export, shared rate limiting) is tracked in [SPEC.md](./SPEC.md). The repo is MIT licensed.
+
+The structured portfolio entry that maps every ship requirement to its evidence is in [`docs/submission.md`](./docs/submission.md).

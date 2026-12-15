@@ -1,7 +1,7 @@
 # Accessibility & Performance Audit (`AUDIT.md`)
 
 **Live URL audited:** `https://lucent-audit.vercel.app`  
-**Audit scope:** Mobile preset (Lighthouse CLI + Playwright 390×844 viewport), keyboard-only navigation pass, AI chat accessibility verification, and a cross-browser smoke pass (Chromium, Firefox, WebKit desktop, iPhone 15 WebKit).
+**Audit scope:** Mobile preset (Lighthouse CLI + Playwright 390×844 viewport), keyboard-only navigation pass, AI chat accessibility verification, a cross-browser smoke pass (Chromium, Firefox, WebKit desktop, iPhone 15 WebKit), a clean production Lighthouse run, and WAVE scans across the five user-facing screens (see §7).
 
 ---
 
@@ -101,7 +101,8 @@ Tested on mobile viewport (`390×844`) via Playwright keyboard navigation (`Tab`
 ## 5. Verification
 
 - `npm run lint` — passed (`0` errors; warnings are pre-existing unused-variable notices).
-- `npm test` — `9/9` test files passed (`46/46` tests).
+- `npm test` — `13/13` test files passed (`56/56` tests).
+- `npm run test:coverage` — components `69.03%` statements (`>= 50%` target); summary in [`docs/audits/coverage-2026-12-16.txt`](docs/audits/coverage-2026-12-16.txt).
 - `npm run build` — passed (TypeScript included).
 - `npx tsc --noEmit` — passed (`0` errors).
 
@@ -133,3 +134,57 @@ One real defect came out of this pass: Firefox logged a CSP violation on
 every route because Zod's feature probe calls `new Function("")` inside a
 `try/catch`. The console is clean now that the probe is disabled
 (`lib/zod-config.ts`) — the CSP itself was not weakened.
+
+---
+
+## 7. Production Evidence (2026-12-15)
+
+These are the final production runs against
+`https://lucent-audit.vercel.app`, captured as screenshots and kept in
+`docs/audits/`.
+
+### Lighthouse
+
+Clean run (no browser extensions loaded, no other tabs competing for the
+main thread) on the home route:
+
+| Route | Performance | Accessibility | Best Practices | SEO |
+|---|---:|---:|---:|---:|
+| `/` | **100** | **100** | **100** | **100** |
+
+![Lighthouse 100 across all four categories on the production home page](docs/audits/lighthouse/2026-12-15-home.png)
+
+**Caveat:** the saved screenshot covers `/` only; `/results` and
+`/results/ai-summary` were last measured in §1. The earlier "89" run was
+discarded after inspection showed browser-extension scripts injected into
+the page (`chrome-extension://` requests, 118 KiB of "unminified JS" that
+was all extension code, and a 14,310 ms LCP render delay alongside a 50 ms
+TTFB) — not a property of this app. Run Lighthouse with a clean profile
+(`npx lighthouse <url> --chrome-flags="--headless=new"`) or PageSpeed
+Insights.
+
+### WAVE
+
+WAVE Web Accessibility Evaluation Tool, production URLs, desktop browser:
+
+| Route | Errors | Contrast errors | Alerts | AIM score | Screenshot |
+|---|---:|---:|---:|---:|---|
+| `/` | 0 | 0 | 2 | 10/10 | [`wave/2026-12-15-home.png`](docs/audits/wave/2026-12-15-home.png) |
+| `/audit/loading` (fetching speed) | 0 | 0 | 1 | 10/10 | [`wave/2026-12-15-audit-loading-progress.png`](docs/audits/wave/2026-12-15-audit-loading-progress.png) |
+| `/audit/loading` (compiling report) | 0 | 0 | 1 | 10/10 | [`wave/2026-12-15-audit-loading-compiling.png`](docs/audits/wave/2026-12-15-audit-loading-compiling.png) |
+| `/results` | 0 | 0 | 3 | 10/10 | [`wave/2026-12-15-results.png`](docs/audits/wave/2026-12-15-results.png) |
+| `/results/ai-summary` | 0 | 0 | 2 | 10/10 | [`wave/2026-12-15-ai-summary.png`](docs/audits/wave/2026-12-15-ai-summary.png) |
+
+**Reading the alerts:** WAVE errors are WCAG failures; alerts are
+best-practice hints that need human judgement. The alerts here are
+redundant links (the logo and the "Home" link both point to `/`) and a
+possible heading-level hint on the results screens. They are known and
+intentional — no WCAG A/AA errors and no contrast failures on any audited
+route.
+
+### Test coverage
+
+`npm run test:coverage` (Vitest + `@vitest/coverage-v8`): **13/13 files,
+56/56 tests pass**; `components/` is at **69.03% statements** — 13 of the
+14 components have direct tests (only `step-progress.tsx` is untested).
+Full table: [`docs/audits/coverage-2026-12-16.txt`](docs/audits/coverage-2026-12-16.txt).

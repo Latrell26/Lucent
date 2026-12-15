@@ -1,0 +1,32 @@
+Lucent — test coverage summary
+Run: 2026-12-16
+Command: npm run test:coverage (vitest 1.6.1 + @vitest/coverage-v8 1.6.1)
+
+Result
+------
+Test files  13 passed (13)
+Tests       56 passed (56)
+
+Component coverage (components/ — 14 source files)
+--------------------------------------------------
+File                    | % Stmts | % Branch | % Funcs | % Lines
+components (all)        |   69.03 |    73.68 |   48.57 |   69.03
+  audit-form.tsx        |   93.96 |   100.00 |   60.00 |   93.96
+  audit-preview.tsx     |   95.56 |    65.51 |   60.00 |   95.56
+  chat.tsx              |   42.34 |    28.57 |    4.00 |   42.34
+  page-comparison-chart |   88.81 |    80.95 |   75.00 |   88.81
+  recommendations-sec.  |   90.12 |    73.91 |   71.42 |   90.12
+  results-tabs.tsx      |  100.00 |   100.00 |  100.00 |  100.00
+  route-error-view.tsx  |  100.00 |   100.00 |  100.00 |  100.00
+  score-gauge.tsx       |  100.00 |   100.00 |  100.00 |  100.00
+  site-footer.tsx       |   95.65 |    50.00 |  100.00 |   95.65
+  site-header.tsx       |   99.49 |    86.11 |   85.71 |   99.49
+  speed-chart.tsx       |   83.01 |   100.00 |   50.00 |   83.01
+  step-progress.tsx     |    0.00 |     0.00 |    0.00 |    0.00
+  technical-checks-sec. |   91.05 |    75.75 |   75.00 |   91.05
+  theme-toggle.tsx      |  100.00 |   100.00 |  100.00 |  100.00
+components/ui (primitives) | 31.08 |    25.00 |   50.00 |   31.08
+
+Summary: 69.03% statement coverage of components/ (target: >= 50%).
+13 of 14 components are exercised by tests; step-progress.tsx and the
+shadcn/ui primitives under components/ui are the main untested paths.
