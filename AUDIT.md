@@ -1,11 +1,14 @@
 # Accessibility & Performance Audit (`AUDIT.md`)
 
 **Live URL audited:** `https://lucent-audit.vercel.app`  
-**Audit scope:** Mobile preset (Lighthouse CLI + Playwright 390×844 viewport), keyboard-only navigation pass, AI chat accessibility verification, a cross-browser smoke pass (Chromium, Firefox, WebKit desktop, iPhone 15 WebKit), a clean production Lighthouse run, and WAVE scans across the five user-facing screens (see §7).
+**Audit scope:** Mobile preset (Lighthouse + Playwright 390×844 viewport), keyboard-only navigation pass, AI chat accessibility verification, a cross-browser smoke pass (Chromium, Firefox, WebKit desktop, iPhone 15 WebKit), clean production mobile Lighthouse runs on all three routes, and WAVE scans across the five user-facing screens (see §7).
 
 ---
 
-## 1. Lighthouse Mobile Scores (Before vs. After)
+## 1. Lighthouse Mobile Scores (Pre-Release Before vs. After — Historical)
+
+> These are pre-release runs, kept as the before/after record for the fixes in
+> §2. **For current production scores on all three routes, see §7.**
 
 ### Summary Table
 
@@ -137,31 +140,38 @@ every route because Zod's feature probe calls `new Function("")` inside a
 
 ---
 
-## 7. Production Evidence (2026-12-15)
+## 7. Production Evidence (2026-12-15 – 2026-12-16)
 
 These are the final production runs against
-`https://lucent-audit.vercel.app`, captured as screenshots and kept in
-`docs/audits/`.
+`https://lucent-audit.vercel.app`, captured as reports and screenshots and
+kept in `docs/audits/`.
 
 ### Lighthouse
 
-Clean run (no browser extensions loaded, no other tabs competing for the
-main thread) on the home route:
+Clean runs against production with **Lighthouse 13.8.0**, **mobile preset**
+(`formFactor: mobile`, 412×823 screen emulation, simulated throttling — the
+emulated device and throttling method are recorded inside each report). The
+`/results` and `/results/ai-summary` runs used a representative audit seeded
+into `sessionStorage` (same fixture as `scripts/cross-browser-check.mjs`) so
+the pages render without spending PageSpeed or Gemini quota.
 
-| Route | Performance | Accessibility | Best Practices | SEO |
-|---|---:|---:|---:|---:|
-| `/` | **100** | **100** | **100** | **100** |
+| Route | Performance | Accessibility | Best Practices | SEO | FCP | LCP | TBT | CLS | Report |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| `/` | **100** | **100** | **100** | **100** | 0.9 s | 0.9 s | 60 ms | 0 | [`2026-12-16-home.html`](docs/audits/lighthouse/2026-12-16-home.html) |
+| `/results` | **95** | **100** | **100** | **100** | 0.8 s | 1.5 s | 270 ms | 0.025 | [`2026-12-16-results.html`](docs/audits/lighthouse/2026-12-16-results.html) |
+| `/results/ai-summary` | **97** | **100** | **100** | **100** | 0.8 s | 1.3 s | 190 ms | 0 | [`2026-12-16-ai-summary.html`](docs/audits/lighthouse/2026-12-16-ai-summary.html) |
+
+An earlier clean DevTools run on `/` (no extensions loaded) also scored
+100 / 100 / 100 / 100 and is kept as a screenshot:
 
 ![Lighthouse 100 across all four categories on the production home page](docs/audits/lighthouse/2026-12-15-home.png)
 
-**Caveat:** the saved screenshot covers `/` only; `/results` and
-`/results/ai-summary` were last measured in §1. The earlier "89" run was
-discarded after inspection showed browser-extension scripts injected into
-the page (`chrome-extension://` requests, 118 KiB of "unminified JS" that
-was all extension code, and a 14,310 ms LCP render delay alongside a 50 ms
-TTFB) — not a property of this app. Run Lighthouse with a clean profile
-(`npx lighthouse <url> --chrome-flags="--headless=new"`) or PageSpeed
-Insights.
+The earlier "89" run was discarded after inspection showed browser-extension
+scripts injected into the page (`chrome-extension://` requests, 118 KiB of
+"unminified JS" that was all extension code, and a 14,310 ms LCP render
+delay alongside a 50 ms TTFB) — not a property of this app. Run Lighthouse
+with a clean profile (`npx lighthouse <url> --chrome-flags="--headless=new"`)
+or PageSpeed Insights.
 
 ### WAVE
 

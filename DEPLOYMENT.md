@@ -54,9 +54,11 @@ unchecked must be done before the next deploy.
 - [x] Cross-browser pass (`npm run verify:browsers`): Chromium, Firefox,
       WebKit desktop, and iPhone 15 WebKit — clean console, no horizontal
       overflow.
-- [x] Lighthouse (clean profile) on `/`: 100 / 100 / 100 / 100.
+- [x] Lighthouse mobile (clean profile, all three routes): `/` 100/100/100/100,
+      `/results` 95/100/100/100, `/results/ai-summary` 97/100/100/100
+      (Performance / Accessibility / Best Practices / SEO).
 - [x] WAVE on `/`, `/audit/loading`, `/results`, `/results/ai-summary`:
-      0 errors, 0 contrast errors. Evidence in [`AUDIT.md` §7](./AUDIT.md#7-production-evidence-2026-12-15).
+      0 errors, 0 contrast errors. Evidence in [`AUDIT.md` §7](./AUDIT.md#7-production-evidence-2026-12-15--2026-12-16).
 
 ### Accounts and domain
 - [x] Vercel project is named `lucent` (renamed from `abc` before launch).

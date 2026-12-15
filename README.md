@@ -43,6 +43,8 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000), enter a public domain, and run an audit.
 
+**No API keys yet?** The app still runs: technical checks and the UI work, speed shows "N/A" with a reason, and the chat shows its designed error state instead of crashing.
+
 ### Environment variables
 
 | Variable | Required | Used by | Where to get it |
@@ -242,7 +244,7 @@ Cross-browser pass on the production URL: **Chromium, Firefox, WebKit (Safari en
 - **Coverage:** `npm run test:coverage` puts `components/` at **69% statements** (target ≥ 50%); 13 of 14 components have direct tests. Summary saved in [`docs/audits/coverage-2026-12-16.txt`](./docs/audits/coverage-2026-12-16.txt).
 - **End-to-end:** Playwright drives the home → audit → results → AI summary flow with a mocked audit API (`e2e/audit-flow.spec.ts`).
 - **CI:** GitHub Actions runs lint, build, unit tests, and E2E on every push to `main`.
-- **Accessibility and performance:** clean production Lighthouse run on `/` is **100 / 100 / 100 / 100**; WAVE shows **0 errors and 0 contrast errors** on `/`, `/audit/loading`, `/results`, and `/results/ai-summary`. Scores, evidence images, and the keyboard/chat accessibility pass are in [AUDIT.md](./AUDIT.md) (final evidence in §7); the visual rules are in [DESIGN.md](./DESIGN.md).
+- **Accessibility and performance:** clean mobile Lighthouse runs on production score **100 / 95 / 97** Performance on `/`, `/results`, `/results/ai-summary` (100 Accessibility, Best Practices, SEO on all three); WAVE shows **0 errors and 0 contrast errors** on `/`, `/audit/loading`, `/results`, and `/results/ai-summary`. Scores, report files, evidence images, and the keyboard/chat accessibility pass are in [AUDIT.md](./AUDIT.md) (final evidence in §7); the visual rules are in [DESIGN.md](./DESIGN.md).
 - **Deployment:** the pre-deploy checklist, failure modes, rollback steps, and monitoring notes are in [DEPLOYMENT.md](./DEPLOYMENT.md). The end-of-internship write-up is in [REFLECTION.md](./REFLECTION.md).
 
 ## Decisions and trade-offs
