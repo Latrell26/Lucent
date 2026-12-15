@@ -173,4 +173,6 @@ and I am signing off on the production launch of Lucent.
 
 **Date:** 12/16/26
 
-**Signature:** esignature
+**Signature:**
+
+![E-signature of Latrell Mirby B. Cruz](docs/esignature.png)
