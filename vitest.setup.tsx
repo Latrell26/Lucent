@@ -76,7 +76,8 @@ const lucideIcons = [
   "Search", "X", "CheckCircle2", "AlertTriangle", "XCircle", "Gauge", "ListChecks",
   "Sparkles", "ChevronDown", "ChevronRight", "Loader2", "RotateCcw", "TriangleAlert", "ArrowLeftRight",
   "CircleAlert", "Info", "ArrowRight", "Trophy", "DefaultChatTransport", "Check",
-  "Tag", "Heading1", "Image", "Link2", "Map", "Zap", "MessageSquarePlus"
+  "Tag", "Heading1", "Image", "Link2", "Map", "Zap", "MessageSquarePlus",
+  "Menu", "Moon", "Sun"
 ];
 
 vi.mock("lucide-react", () => {
@@ -89,7 +90,11 @@ vi.mock("lucide-react", () => {
 
 vi.mock("recharts", () => ({
   Bar: vi.fn(() => null),
-  BarChart: vi.fn(({ children, ...props }: Record<string, unknown>) => React.createElement("div", props, children)),
+  BarChart: vi.fn(({ children, ...props }: Record<string, unknown>) => {
+    delete props.layout;
+    delete props.barCategoryGap;
+    return React.createElement("div", props, children);
+  }),
   CartesianGrid: vi.fn(() => null),
   Cell: vi.fn(() => null),
   ResponsiveContainer: vi.fn(({ children }: Record<string, unknown>) => React.createElement("div", null, children)),
